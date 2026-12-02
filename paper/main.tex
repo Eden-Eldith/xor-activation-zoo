@@ -1,0 +1,781 @@
+% Editable master for new_paper.py. Generated papers use paths relative to main.tex.
+% Build: pdflatex main.tex, bibtex main, pdflatex main.tex, pdflatex main.tex.
+% Create the manual link checklist: python make_link_checklist.py main.pdf
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,xcolor}
+\usepackage{booktabs,array,tabularx,longtable,tikz,parskip,caption,etoolbox}
+\usepackage{lineno,needspace}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{0.12\textheight}
+\usepackage[backend=bibtex,style=numeric,sorting=nyt,defernumbers=true,giveninits=true,maxbibnames=6,minbibnames=3,isbn=false,date=long,urldate=long]{biblatex}
+\addbibresource{references.bib}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\usepackage[unicode,pdfencoding=auto,pdflang={en-GB},bookmarksnumbered,bookmarksopen,colorlinks]{hyperref}
+\usepackage{bookmark}
+
+% BEGIN PAPER METADATA
+\newcommand{\PaperTitleLead}{The XOR Activation Zoo}
+\newcommand{\PaperTitleEnd}{From Logic Gates to Ranking}
+\newcommand{\PaperTitle}{\PaperTitleLead{}: \PaperTitleEnd}
+\newcommand{\PaperShortTitle}{The XOR Activation Zoo}
+\newcommand{\PaperSubtitle}{Single-output activation mechanisms across four tasks}
+\newcommand{\PaperAuthor}{P.C. O'Brien}
+\newcommand{\PaperAffiliation}{Independent Researcher, Gosport, UK}
+\newcommand{\PaperORCID}{0009-0007-3961-1182}
+\newcommand{\PaperAICoauthor}{}
+\newcommand{\PaperAIProvider}{}
+\newcommand{\PaperAIRole}{}
+\newcommand{\PaperAISession}{}
+\newcommand{\PaperAssistants}{Google Antigravity (Gemini), OpenAI Codex and Anthropic Claude}
+\newcommand{\PaperDate}{29 November 2026}
+% END PAPER METADATA
+
+% Fill the keyword list as the abstract takes shape.
+\newcommand{\PaperKeywords}{exclusive OR, oscillatory activation, Wiggle neuron, Jacobi elliptic functions, three-phase neurons, checkerboard parity, learning to rank}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor},pdfsubject={\PaperShortTitle},
+            pdfkeywords={\PaperKeywords},linkcolor=blue!70!black,urlcolor=blue!70!black,citecolor=blue!70!black}
+\ifdefempty{\PaperAICoauthor}{}{\hypersetup{pdfauthor={\PaperAuthor, \PaperAICoauthor}}}
+\urlstyle{same}
+\UseMicrotypeSet[protrusion]{basicmath}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\captionsetup{font=small,labelfont=bf,margin=2mm,skip=6pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\minihead}[1]{\par\needspace{5\baselineskip}\noindent\textbf{#1}\par\nopagebreak\smallskip}
+\newcommand{\frontheading}[1]{\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
+\defbibheading{paperrefs}[References]{\frontheading{#1}}
+\defbibheading{subbib}[References]{\subsection*{#1}\phantomsection\addcontentsline{toc}{subsection}{#1}}
+\pagestyle{plain}
+\raggedbottom
+
+\begin{document}
+\linenumbers
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+\IfFileExists{figures/obrien-crest.png}{%
+  \includegraphics[width=.65\textwidth]{figures/obrien-crest.png}\par\vspace{1cm}}{}
+{\LARGE\bfseries\PaperTitleLead\\\PaperTitleEnd\par}
+\ifdefempty{\PaperSubtitle}{}{\vspace{5mm}{\Large\PaperSubtitle\par}}
+\vspace{1.5cm}
+{\large
+\textbf{\PaperAuthor}%
+\ifdefempty{\PaperORCID}{}{\\[0.3em]{\small ORCID: \href{https://orcid.org/\PaperORCID}{\PaperORCID}}}%
+\ifdefempty{\PaperAffiliation}{}{\\[0.2em]{\small\PaperAffiliation}}%
+\ifdefempty{\PaperAICoauthor}{}{\\[1em]\textbf{\PaperAICoauthor}%
+  \ifdefempty{\PaperAIProvider}{\ifdefempty{\PaperAIRole}{}{\\[0.3em]{\small\PaperAIRole}}}%
+    {\\[0.3em]{\small\PaperAIProvider\ifdefempty{\PaperAIRole}{}{ \textperiodcentered{} \PaperAIRole}}}}%
+\par}
+\vfill
+{\small\textit{Controlled four-round benchmark study}\par\smallskip\PaperDate\par}
+% For a release, supply the actual version, public repository/DOI, review status
+% and chosen licence. Keep release metadata consistent with the repository.
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pdfbookmark[0]{Contents}{paper-contents}
+\tableofcontents
+\clearpage
+\frontheading{Abstract}
+\noindent
+The XOR Activation Zoo separates a Wiggle unit into a function of trainable phase, a function of the same projected input, and a learned baseline. Four-point exclusive OR (XOR) does not require oscillation: in the controlled 3,000-seed catalogue, Identity \(\times\) Identity solves 3,000 of 3,000 seeds under unit and signed initialisation and 2,965 under positive-wide, while Square \(\times\) Constant 1 solves 3,000, 3,000 and 2,991, respectively. Both products form a quadratic score in one projection. We derive a \(5/6\) (\(83.33\%\)) population ceiling for any single-projection classifier on dense XOR, the matching \(163/210\) (\(77.62\%\)) ceiling on the \(4\times4\) checkerboard, and an exact \(4\times4\) checkerboard construction from two independently projected waves. These results motivate a depth-controlled four-round benchmark across 161.9 million scalar-output fits comparing all 3,364 ordered pairs of 58 primitives against 29--31 single-layer bio-inspired, Dzhanibekov, three-phase and rank-fusion units (zero hidden multilayer perceptrons, with exact trainable parameter counts throughout), across three initialisation profiles and IEEE FP32/FP64. On dense XOR, zero of 3,364 pairs reach \(95\%\) across 30.3 million FP32 fits (best pair mean \(83.88\%\), best seed \(83.96\%\)); the top pair, Constant 1 \(\times\) Sinc, learns the optimal strip of the \(5/6\) bound (population accuracy \(83.30\%\)), whereas single-layer Bio Dendritic (\(36\) parameters, \(99.48\%\)), non-oscillatory Bio Sparse Event (\(9\) parameters, \(95.41\%\)) and independent three-wave banks (\(19\) parameters, \(94.25\%\)--\(96.97\%\)) break the \(5/6\) ceiling cleanly. On the \(4\times4\) checkerboard, capacity and optimisation diverge: 6-parameter localised-oscillatory pairs lead average accuracy (Laplace \(\times\) Sin and Sech \(\times\) Sin at \(77.84\%\pm0.01\%\), within \(0.35\) points of the exact optimal single-projection rule on the same held-out points, against \(47.94\%\) for Constant 1 \(\times\) Sin), while only independent multi-wave banks break past the \(\sim 78.3\%\) single-projection barrier (Dz3 Independent Sines peaking at \(96.96\%\) single-seed accuracy). On four-channel source-document learning to rank, 583 ordered 8-parameter pairs beat BM25 (\(0.9104\) MRR) under unit initialisation, reaching \(0.9205\pm0.0000\) MRR (Gaussian \(\times\) Identity; Tanh \(\times\) Constant 1 under positive-wide), outperforming higher-capacity multi-wave standalones on average MRR (\(0.88\)--\(0.90\)) despite multi-wave single-seed maxima up to \(0.9240\). Paired seed-matched FP32/FP64 checks confirm over \(99.7\%\) status agreement across tasks.
+
+\noindent\textbf{Keywords}\quad\ifdefempty{\PaperKeywords}{\textit{Add searchable terms.}}{\PaperKeywords}
+
+\frontheading{Statement of AI Contribution \& Methodology}
+P.C. O'Brien developed the Wiggle research programme, authored the original activation zoo, bio-inspired, Dzhanibekov, three-phase and ranking implementations, and directed the experimental scope and controls used in this paper. Earlier drafting sessions with OpenAI Codex assisted with reconstructing archived run protocols, deriving the projection and checkerboard theorems, and preparing the initial manuscript template and geometry figure. Google Antigravity (Gemini) engineered the fused CuPy NVRTC CUDA kernel engine for the controlled four-round benchmark, verified exact numerical equivalence against the PyTorch reference, restored the native family initialisers for standalone units, executed the complete 24-cell FP32/FP64 sweep and paired precision audits, generated the empirical result figures, and compiled the final manuscript. Anthropic Claude assisted with the final revision under the author's direction. An earlier Claude session supplied the \(4\times4\) checkerboard single-projection ceiling, \(1141/1470\approx77.62\%\), with a numerical angle sweep. In this revision Claude wrote it as an exact theorem with proof (Theorem~\ref{thm:checker-ridge}), checked it with an exact angle sweep, scores on the controlled draws and seed-matched re-fits, ran the supplementary envelope-flattening runs, and integrated the archived Dzhanibekov and three-phase figures.
+
+\subsection*{Author Contributions (CRediT Taxonomy)\textsuperscript{\cite{Brand2015CRediT}}}
+\phantomsection\addcontentsline{toc}{subsection}{Author Contributions (CRediT Taxonomy)}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}@{\hspace{1em}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{CRediT role} & \textbf{Contributor and contribution} \\
+\midrule
+Conceptualisation, investigation, supervision & P.C. O'Brien originated the Wiggle, bio-inspired, Dzhanibekov, three-phase and ranking mechanisms, identified the depth-control and initialisation-control requirements, and directed the study. \\
+Methodology, formal analysis & P.C. O'Brien set the four-round scalar-output scope. Codex assisted with the geometric derivations; Antigravity audited native initialisers and performed the four-round and paired-precision analyses; Claude wrote the proof of the checkerboard single-projection ceiling supplied by an earlier Claude session and verified it. \\
+Data curation, software, visualisation & Antigravity built the fused CUDA benchmark engine, ran the 24-cell controlled sweep and generated the empirical figures; Codex prepared the archived bundle and geometry diagram; Claude added the checkerboard ceiling panel and integrated the archived decision-boundary figures. \\
+Writing -- original draft \& revision & Initial structure drafted with Codex; complete four-round results, tables, discussion and final typesetting completed with Antigravity under the author's direction; final revision, the checkerboard ceiling subsection and figure integration assisted by Claude under the author's direction. \\
+\bottomrule
+\end{tabularx}\par
+
+\subsection*{\phantomsection Software, Tools \& Agents}
+\addcontentsline{toc}{subsection}{Software, Tools \& Agents}
+{\small
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}
+  @{\hspace{1em}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Software, tool or agent} & \textbf{Role and purpose} \\
+\midrule
+PyTorch, CuPy (NVRTC), NumPy, SciPy & Software libraries for fused register-resident CUDA pair kernels, CUDA Graph standalone fitting, fixed synthetic inputs, ranking features, compact seed records and Jacobi evaluation. \\
+Python 3.11, Matplotlib & Software and plotting tools for sweep orchestration, paired FP32/FP64 verification, table extraction and STIX vector figure generation. \\
+MiKTeX, BibTeX, PyMuPDF & Typesetting and verification tools for manuscript compilation, references, PDF page inspection and link checklist. \\
+Google Antigravity (Gemini), OpenAI Codex & Autonomous AI research agents (distinct from deterministic software tools) assisting with fused CUDA engine engineering, controlled sweep execution, statistical analysis, geometric derivation checks and manuscript preparation under author direction. \\
+Anthropic Claude & Autonomous AI research agent assisting with the checkerboard ceiling proof and its verification, supplementary re-fits and envelope runs, figure integration and manuscript revision under author direction. \\
+\bottomrule
+\end{tabularx}\par}
+
+\clearpage
+\section{The XOR Activation Zoo}\label{sec:zoo}
+A Wiggle neuron first solved XOR on the four corners of a square in the WiggleGPT programme. Prompted by Wikipedia's descriptions of biological and artificial neurons \cite{enwiki:1386380601,enwiki:1386955162}---specifically the finding by Gidon et al.\ \cite{gidon2020dendritic} that single human cortical pyramidal neurons can compute XOR dendritically---the programme developed the oscillating sine--tanh activation, explored additional bio-inspired neuron mechanisms in multilayer models \cite{xorBioArchive}, tested the oscillating activation in a 124-million-parameter GPT-2-small-scale model \cite{obrienWiggle2025}, and subsequently developed the Complex Oscillating Language Model (COLM) \cite{obrienCOLM2026}. The XOR Activation Zoo returns to the scale of an individual unit and expands the primitive catalogue through a self-taught Wikipedia reading chain spanning mathematical functions, trigonometric, hyperbolic, sigmoidal and Taylor representations, interpolation, spatial autocorrelation, lexical density, computability and mean inequalities \cite{enwiki:1387403429,enwiki:1386178558,enwiki:1377637478,enwiki:1387303683,enwiki:1381435805,enwiki:1386578228,enwiki:1367030929,enwiki:1325336002,enwiki:1380849877,enwiki:1373031817,enwiki:1387125859,enwiki:1384934507}. It separates the three parts of the unit's response. For an input \(x\in\mathbb{R}^D\), the score is
+\begin{equation}
+z=w^{\mathsf T}x+c,\qquad
+L(x)=2\bigl[f(\omega z+\phi)\,g(z)+b\bigr].
+\label{eq:wiggle}
+\end{equation}
+Part 1, \(f\), acts on a learned frequency and phase of \(z\). Part 2, \(g\), acts directly on \(z\). The third part, \(b\), sets the baseline. The ordered product lets us ask which jobs each part performs when the input projection, the scalar output and the fit budget are held to the same design. The zoo sweeps over every ordered choice for \(f\) and \(g\). The standalone experiments change the internal mechanism of a unit while retaining a scalar output.
+
+\subsection{Four-point XOR without oscillation}
+The truth table gives positive labels to \((0,1)\) and \((1,0)\), with negatives \((0,0)\) and \((1,1)\). Identity \(\times\) Identity makes the score quadratic through the product \((\omega z+\phi)z+b\). Taking \(z=x_1+x_2-1\), \(\omega=-1\), \(\phi=0\) and \(b=1/2\) gives a positive score at the two mixed corners. Square \(\times\) Constant 1 also gives XOR. With \(z=x_1-x_2\), \(\omega=1\), \(\phi=0\) and \(b=-1/2\), both mixed corners have \(z^2=1\) and both negatives have \(z^2=0\). These two witnesses establish that oscillation is unnecessary for the four rows.
+
+The original zoo gives the optimisation counterpart to those witnesses. Identity \(\times\) Identity solved 100 of 100 seeds in all five archived configurations. Square \(\times\) Constant 1 solved all 100 in four configurations and 98 in the signed FP32 configuration. The reversed Constant 1 \(\times\) Square represents the same quadratic witness and solved zero of 100 in each positive-wide sweep. In that order, the square acts on \(z\), and the phase arguments in Part 1 have no effect. The difference shows how placement changes the fitting problem even when a particular exact score is available in both orders. Constant 1 \(\times\) Constant 1 is an input-independent null control and classified two of the four rows in every archived fit \cite{xorZooArchive}.
+
+\subsection{Initialisation and precision}
+The original screen crossed 53 primitive functions with themselves, with 100 seeds and up to 3,000 full-batch Adam steps at learning rate \(0.025\). Within a profile, every pair started from the same six-parameter draw for a given seed. Unit and positive-wide were run in FP32 and FP64, and signed was run in FP32. Unit initially placed both arguments inside \((0,1)\). Positive-wide started them above one. Signed used a wider projection and its own frequency and phase range. A perfect fit scored all four fitting points correctly. Domain failures and non-finite runs remain in the attempted denominator \cite{xorZooArchive}.
+
+Among the 2,809 pairs, 942 solved the four points at least once under each of the five configurations, and 165 solved every seed in all five. Sine \(\times\) Tanh solved every seed under unit and signed, and 21 of 100 under each positive-wide configuration. Cosine \(\times\) Tanh went from 100 of 100 for each unit run to zero of 100 for each positive-wide run. Cosh \(\times\) Tanh showed the reverse pattern. All three pairs were numerically valid in each of those fits. Table~\ref{tab:zoo} gives the aggregate counts by configuration.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Four-point activation screen by run configuration.}
+Each row contains 2,809 ordered pairs and 280,900 attempted fits. Every pair allocated six trainable scalars. A perfect fit classifies all four training rows correctly. Pair counts use the attempted denominator \cite{xorZooArchive}.}
+\label{tab:zoo}
+\small\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Precision & Profile & Params & Pairs with \(\geq1\) perfect & Pairs with 100 perfect & Perfect fits \\
+\midrule
+FP32 & Unit          & 6 & 1,537 & 882 & 117,315 \\
+FP32 & Positive-wide & 6 & 1,080 & 426 & 72,853 \\
+FP32 & Signed        & 6 & 1,905 & 387 & 118,465 \\
+FP64 & Unit          & 6 & 1,537 & 885 & 117,415 \\
+FP64 & Positive-wide & 6 & 1,084 & 426 & 72,862 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\Needspace{10\baselineskip}
+\section{Bio-inspired single-layer neurons}\label{sec:bio}
+Motivated by dendritic XOR computation in cortical neurons \cite{gidon2020dendritic,enwiki:1386380601}, the original bio-inspired scripts (\texttt{bio\_inspired\_neurons2.py} in the WiggleGPT repository \cite{xorBioArchive}) supplied the oscillating, dendritic and sparse mechanisms. Their exploratory multilayer models belong to the WiggleGPT development record \cite{xorBioArchive}. Here each mechanism maps \(D\) inputs directly to one scalar output, with zero hidden MLP layers. Compartments and gates are internal operations of a single unit. The count in Table~\ref{tab:counts} states how many scalars each mechanism learns.
+
+\subsection{Affine and oscillating controls}
+The standard neuron has logit \(w^{\mathsf T}x+b\). The two XOR classes have convex hulls that meet at the centre of the square, which rules out a single affine separating line \cite{minskyPapert1969}. The Bio Oscillating Neuron uses \(2[\sin(\omega z+\phi)\tanh z+b]\), with \(z=w^{\mathsf T}x+c\) (related to periodic activation layers such as \cite{sitzmann2020}, here gated by \(\tanh z\) inside a single unit). In the earlier four-row bio experiment, the oscillating scorer used the sine--tanh product without an output baseline. The lowest-MSE seed from five starts gave four correct classifications for the oscillating unit (MSE \(0.014238\)) and two for the fitted affine control (MSE \(0.25\)). These values describe selected runs under the original MSE protocol \cite{xorBioArchive}.
+
+\subsection{Dendritic, sparse and hybrid units}
+The dendritic unit pads and divides its inputs into four equal compartments. Each compartment learns a local affine map and passes its scalar through \(\tanh\). A learned \(4\times4\) lateral matrix mixes the four compartment activations. The soma integrates the local and mixed signals into one scalar \(s\), then applies the oscillating response with a learned frequency, phase and offset. This preserves independent processing within the unit before the somatic readout.
+
+The sparse event unit learns input-wise voltages and gates. With threshold \(\theta=0.5\) the equations are
+\begin{equation}
+v=\sigma(Gx+d),\qquad
+e=\sigma\bigl(10(v-\theta)\bigr),\qquad
+\tilde{x}=x\odot e,\qquad L=a^{\mathsf T}\tilde{x}+b.
+\label{eq:sparse}
+\end{equation}
+Here \(\sigma\) is the logistic function and \(\odot\) is elementwise multiplication. An unconstrained affine readout permits both signs of the logit. The hybrid sends \(\tilde{x}\) into the four-compartment dendritic soma. The event gate therefore acts before the scalar output.
+
+\section{The Dzhanibekov models}\label{sec:dz}
+The Dzhanibekov effect (tennis racket theorem) is the flip seen in a rigid body's torque-free rotation near its intermediate axis \cite{enwiki:1377640906}. Prompted by a physics animation of the intermediate-axis angular-velocity flip curve \cite{physmagic2026dzhanibekov} together with Wikipedia's account of the theorem \cite{enwiki:1377640906}, this branch adapts the exact analytical waveform of the rigid-body equations---the Jacobi elliptic function \(\operatorname{sn}\) (verified against \cite{petersonSchwalm2021,cmu2023rigidbody} by the assisting agents)---into a trainable activation. The test substitutes Jacobi \(\operatorname{sn}\) for sine inside a trainable unit, then checks the waveform alone and with the Wiggle \(\tanh\) gate.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Single-wave Jacobi truth-table run.}
+Perfect fits out of 1,000 matched seeds using FP64 CUDA, 7,000 Adam updates, learning rate \(0.015\), and 16 Fourier terms for period-normalised Jacobi waves \cite{xorSingleArchive}.}
+\label{tab:old}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Waveform or control & Used / allocated & Ungated & With \(\tanh(z)\) \\
+\midrule
+Linear control & 4 / 6 & 0 & \textemdash \\
+Tanh control & 6 / 6 & 0 & \textemdash \\
+Sine & 6 / 6 & 856 & 977 \\
+\(\operatorname{sn}(\cdot\mid .90)\) & 6 / 6 & 965 & 992 \\
+\(\operatorname{sn}(\cdot\mid .99)\) & 6 / 6 & 986 & 993 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every gated periodic variant solved more seeds than its ungated counterpart in the 1,000-seed run. The largest difference was for sine, from 856 to 977 perfect fits (Table~\ref{tab:old}). These are the archived period-normalised runs. Used parameters enter the score; allocated counts include inactive coordinates of the batched tensor. The unified sweep also includes natural-period versions.
+
+\Needspace{10\baselineskip}
+\subsection{Decoupled three-wave benchmark}
+For \(D=2\) the oscillatory logit is
+\begin{align}
+z_k &= w_{k1}x_1+w_{k2}x_2+c_k, \\
+L(x_1,x_2) &= 2\left[\beta+\sum_{k=1}^3 A_k
+ S_{m_k}(\omega_k z_k+\phi_k)\tanh z_k\right],
+\label{eq:architecture}
+\end{align}
+where the predicted class is \(1\) if \(L>0\). For the natural period, \(S_m(u)=\operatorname{sn}(u\mid m)\) has period \(4K(m)\), with \(K(m)\) the complete elliptic integral of the first kind in parameter notation. The sine case is \(m=0\). For the normalised period, \(S_m(u)=\operatorname{sn}(2K(m)u/\pi\mid m)\), which has period \(2\pi\). In DLMF notation the modulus is \(k=\sqrt m\) \cite[Sec.~22.4]{dlmfPeriods}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/dz-natural-waveforms.png}
+\caption{\textbf{Natural-period waves of the decoupled bank.}
+Sine (\(m=0\)) and Jacobi \(\operatorname{sn}(u\mid m)\) for \(m=0.90\) and \(0.99\) at their natural periods \(4K(m)\approx6.28,\ 10.31,\ 14.78\), drawn with illustrative independent phase offsets. Increasing \(m\) flattens the crests towards a square wave and lengthens the period. Archived output of the decoupled Dzhanibekov experiment \cite{xorDecoupledArchive}.}
+\label{fig:dz-waves}
+\end{figure}
+
+The natural mixed bank uses \(m=(0,0.90,0.99)\). Its shared control has one \(z\), with 13 effective parameters. The independent bank has three \(z_k\) and 19. A single sine Wiggle branch has seven. The independent controls include all-sine, all-\(m=0.90\), all-\(m=0.99\), and the period-normalised mixed bank. The training implementation evaluates Jacobi \(\operatorname{sn}\) by truncating its odd-harmonic Fourier series \cite[Eq.~22.11.1]{dlmfFourier}. This version uses independent projections following the geometry seen in the three-phase experiments in Section~\ref{sec:phase}.
+
+The archived Dzhanibekov study has 1,000 matched initialisations, 7,000 Adam updates \cite{kingmaBaAdam}, learning rate \(0.015\), batch size 256, FP64 CUDA, and 24 Fourier terms. Each method receives a copy of the same initial parameter arrays, with inactive coordinates ignored where the architecture requires it. All methods and seeds receive the same minibatch at each step. We report final test accuracy and binary cross-entropy (BCE), using the standard deviation across the 1,000 seeds for spread. The release CPU pilot used five seeds and a different budget and is shown separately in Appendix~\ref{app:archive} \cite{xorDecoupledArchive}.
+
+\Needspace{8\baselineskip}
+\subsection{What one projection can recover}
+Every shared-projection model is a function of one scalar \(s=w_1x_1+w_2x_2+c\). Its decision is constant along each line of fixed \(s\), however many waves are combined. A line can contain both XOR labels. The amount of unavoidable error can be calculated for the uniform square.
+
+\begin{theorem}\label{thm:ridge}
+For uniform \((X_1,X_2)\) on \([-1,1]^2\) with label \(\mathbf{1}\{X_1X_2<0\}\), the maximum population accuracy over all measurable classifiers of a single affine projection is \(5/6\). The rule \(\mathbf{1}\{\lvert X_1+X_2\rvert<2/3\}\) attains it.
+\end{theorem}
+
+\begin{proof}
+Interchanging coordinates and reflecting an axis, with a label swap if required, reduces any nonconstant projection to \(t=x_1+r x_2\) with \(0\le r\le1\). The intercept has no effect on the information available. For \(r=0\) the error is \(1/2\). For \(r>0\), at fixed \(t\ge0\) the possible second coordinates form
+\[
+I(t)=\left[\max\{-1,(t-1)/r\},\,1\right],\qquad 0\le t\le1+r.
+\]
+The class-0 part of the slice is \(I(t)\cap[0,t/r]\), of length \(N(t)\). The class-1 length is \(P(t)=|I(t)|-N(t)\). The map \((x_1,x_2)\mapsto(t,x_2)\) has determinant one. Using the reflection \((x_1,x_2)\mapsto(-x_1,-x_2)\), the error of the best possible decision from \(t\) is
+\[
+E(r)=\tfrac12\int_0^{1+r}\min\{N(t),P(t)\}\,dt .
+\]
+For \(r\le\tfrac12\) the minority lengths on the successive intervals \([0,r]\), \([r,1-r]\), and \([1-r,1]\) are \(t/r\), \(1\), and \((1-t)/r\). For \(r\ge\tfrac12\) the lengths on \([0,(1+r)/3]\), \([(1+r)/3,r]\), and \([r,1]\) are \(t/r\), \(1+(1-2t)/r\), and \((1-t)/r\). The minority length is zero beyond \(t=1\). The integrals give
+\[
+E(r)=
+\begin{cases}
+(1-r)/2, & 0\le r\le 1/2,\\
+(r+r^{-1}-1)/6, & 1/2\le r\le1 .
+\end{cases}
+\]
+The minimum is \(1/6\) at \(r=1\). The positive label is the majority there for \(\lvert t\rvert<2/3\), giving the stated rule.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\subsection{What changes when the projections are independent}
+In the matched decoupled comparison (Table~\ref{tab:main}), the natural mixed bank moved from \(82.62\%\) to \(95.16\%\) mean dense accuracy when the three branches gained independent projections. The mean paired gain was \(12.54\) percentage points and the median gain was \(15.38\) points. Independently projected waves won on 896 seeds, tied on four and lost on 100. The shared result is close to the population limit in Theorem~\ref{thm:ridge}. Individual finite-test scores can exceed \(5/6\).
+
+The checkerboard improvement for the same change was \(2.47\) points in the mean and \(1.12\) in the median. The independent model won on 624 seeds, tied on three and lost on 373. The best checkerboard mean was \(70.88\%\) for the normalised mixed bank. The best individual checkerboard seed was \(92.03\%\), from the all-sine bank. None of the 7,000 checkerboard fits reached \(95\%\). Figure~\ref{fig:dz-maps} shows the geometric difference directly: with one shared projection the best seeds can only draw parallel bands along a diagonal, whereas independent projections recover the quadrants of dense XOR and bend the bands into checkerboard cells.
+
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{@{}c@{\hspace{2mm}}c@{}}
+\includegraphics[width=.485\linewidth]{figures/dz-dense-shared-best.png} &
+\includegraphics[width=.485\linewidth]{figures/dz-dense-independent-best.png} \\[-1mm]
+{\small (A) Shared, dense XOR} & {\small (B) Independent, dense XOR} \\[2mm]
+\includegraphics[width=.485\linewidth]{figures/dz-checker-shared-best.png} &
+\includegraphics[width=.485\linewidth]{figures/dz-checker-independent-best.png} \\[-1mm]
+{\small (C) Shared, checkerboard} & {\small (D) Independent, checkerboard}
+\end{tabular}
+\caption{\textbf{Learned decision maps of the best seed of 1,000 in the archived Dzhanibekov benchmark.}
+Colour is the predicted probability of class \(1\); the black curve is the decision boundary and dotted lines mark the target bins. (A) Shared natural mixed bank on dense XOR, seed 125 (\(83.87\%\)): one projection can only form the diagonal strip of Theorem~\ref{thm:ridge}. (B) Independent natural mixed bank on dense XOR, seed 206 (\(99.46\%\)). (C) Shared natural mixed bank on the checkerboard, seed 15 (\(78.19\%\)): parallel stripes along one diagonal, the single-projection geometry of Theorem~\ref{thm:checker-ridge}. (D) Independent sines on the checkerboard, seed 502 (\(92.03\%\), the best checkerboard seed in the study). Archived outputs of the 1,000-seed FP64 run summarised in Table~\ref{tab:main} \cite{xorDecoupledArchive}.}
+\label{fig:dz-maps}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Archived Dzhanibekov final-step results on the continuous tasks.}
+Accuracy is mean \(\pm\) one standard deviation across 1,000 initialisations per row. BCE is the mean held-out loss. The threshold column counts dense runs with at least \(95\%\) test accuracy. All checkerboard counts at that threshold were zero. Parameter counts give the number used by the score and the number in the batched tensor \cite{xorDecoupledArchive}.}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Dense XOR} & \multicolumn{2}{c}{Checkerboard} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Model & Used / allocated & Accuracy (\%) & BCE & \(\geq95\%\) & Accuracy (\%) & BCE \\
+\midrule
+Single sine Wiggle      & 7 / 19 & \(80.13\pm6.83\) & .396 & 0   & \(56.10\pm7.91\) & .660 \\
+Shared mixed, natural   & 13 / 19 & \(82.62\pm1.11\) & .359 & 0   & \(65.72\pm7.61\) & .608 \\
+Independent sines       & 19 / 19 & \(94.77\pm6.02\) & .124 & 657 & \(67.87\pm8.10\) & .572 \\
+Independent mixed, norm.& 19 & \(94.81\pm5.61\) & .122 & 671 & \(70.88\pm8.48\) & .537 \\
+Independent mixed, nat. & 19 / 19 & \(95.16\pm6.21\) & .110 & 727 & \(68.19\pm8.35\) & .564 \\
+Independent \(m=.90\)   & 19 / 19 & \(95.45\pm6.18\) & .104 & 743 & \(67.76\pm8.48\) & .570 \\
+Independent \(m=.99\)   & 19 / 19 & \(94.31\pm7.27\) & .122 & 701 & \(67.93\pm7.61\) & .559 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With projections and wave bank fixed, normalising the mixed periods shifted mean accuracy by \(-0.35\) points on dense XOR and \(+2.69\) on the checkerboard. The corresponding win/tie/loss counts were \(324/11/665\) and \(600/3/397\). Since \(\omega_k\) and \(\phi_k\) are trainable, the change \(u\mapsto 2K(m_k)u/\pi\) can be absorbed into both parameters. The two period conventions therefore define the same function class for a fixed bank. Copying the raw initial arrays gives different effective initial phases and frequencies under the two conventions, and the optimisation uses those raw coordinates.
+
+\Needspace{10\baselineskip}
+\subsection{What one projection can recover on the checkerboard}\label{sec:checker-ceiling}
+The \(4\times4\) checkerboard has its own single-projection ceiling, derived in the same way as Theorem~\ref{thm:ridge}. Label each point of \([-1,1]^2\) by the parity of its bin indices, \((j(x_1)+j(x_2))\bmod2\) with \(j(x)=\min(3,\lfloor2(x+1)\rfloor)\), as in Round 3.
+
+\begin{theorem}\label{thm:checker-ridge}
+For uniform \((X_1,X_2)\) on \([-1,1]^2\) with the \(4\times4\) parity labels, the maximum population accuracy over all measurable classifiers of the diagonal projection \(t=X_1+X_2\) is \(163/210\approx77.62\%\). The rule that predicts class \(1\) when \(\lvert t\rvert<2/7\) or \(4/5<\lvert t\rvert<4/3\) attains it.
+\end{theorem}
+
+\begin{proof}
+Write \(u_i=2(x_i+1)\in[0,4]\), so the bins are the unit cells \([i,i+1)\times[j,j+1)\), and let \(s=u_1+u_2=2t+4\in[0,8]\). For \(s=k+f\) with integer \(k\) and \(0\le f<1\), a point of the line \(u_1+u_2=s\) lies in a cell with \(i+j=k\) when the fractional parts of \(u_1\) and \(u_2\) sum to \(f\), and in a cell with \(i+j=k-1\) when they sum to \(1+f\). Measured by \(u_1\), the line therefore meets each of the \(n_k\) cells with \(i+j=k\) in length \(f\) and each of the \(n_{k-1}\) cells with \(i+j=k-1\) in length \(1-f\), where \((n_0,\dots,n_6)=(1,2,3,4,3,2,1)\) and \(n_{-1}=n_7=0\). The map \((u_1,u_2)\mapsto(s,u_1)\) has unit Jacobian, so on the band \(k\le s<k+1\) the best decision from \(s\) classifies an area of
+\[
+\int_0^1\max\{n_kf,\;n_{k-1}(1-f)\}\,df=\frac{n_k^2+n_kn_{k-1}+n_{k-1}^2}{2(n_k+n_{k-1})}.
+\]
+Summing over \(k=0,\dots,7\) gives \(2\bigl(\tfrac12+\tfrac76+\tfrac{19}{10}+\tfrac{37}{14}\bigr)=\tfrac{1304}{105}\) of the total area \(16\), an accuracy of \(163/210\). The majority parity changes at \(f=n_{k-1}/(n_k+n_{k-1})\), that is at \(s=4/3,\ 12/5,\ 24/7,\ 32/7,\ 28/5,\ 20/3\), or \(t=\pm4/3,\ \pm4/5,\ \pm2/7\). The corner bands \(k=0\) and \(k=7\) contain a single parity and need no switch.
+\end{proof}
+
+Two features of this optimum matter for the experiments. First, its switch points are unevenly spaced: the class bands in \(t\) have widths \(2/3,\ 8/15,\ 18/35,\ 4/7,\ 18/35,\ 8/15,\ 2/3\), against a natural stripe width of \(1/2\). A single sinusoid of \(t\) places evenly spaced switches. At the natural period it scores exactly \(3/4\), and the best rule of the form \(\sin(a t+c)>\beta\), with the period stretched to \(1.09\) in \(t\), reaches \(77.27\%\) by numerical optimisation. Second, we compute the best accuracy for every projection direction by exact integration of the projected class densities at \(0.01^\circ\) resolution. No direction beats the diagonal or anti-diagonal: the best accuracy is \(77.54\%\) at \(44^\circ\), \(75.52\%\) at \(40^\circ\) and \(61.17\%\) at \(30^\circ\). The same computation recovers \(5/6\) at \(45^\circ\) for dense XOR. Optimality among all directions is therefore a numerical result, while the theorem is exact for the diagonal. Figure~\ref{fig:geometry}(D) shows the rule and its errors; \path{verify_single_projection_ceilings.py} reproduces every number in this subsection.
+
+\Needspace{10\baselineskip}
+\subsection{An exact checkerboard with two waves}\label{sec:witness}
+The decoupled experiment includes a hand-chosen construction using two ungated waves \cite{xorDecoupledArchive}. The result has an analytic form.
+
+\begin{theorem}\label{thm:checkerboard}
+For \(0\le m<1\) and \(K=K(m)\), let
+\begin{equation}
+F_m(x_1,x_2)=
+\operatorname{sn}\bigl(K+4K(x_1+x_2)\mid m\bigr)
+-
+\operatorname{sn}\bigl(K+4K(x_1-x_2)\mid m\bigr).
+\label{eq:witness}
+\end{equation}
+The decision \(\mathbf{1}\{F_m>0\}\) agrees with the \(4\times4\) parity labels on \([-1,1]^2\) off the bin boundaries.
+\end{theorem}
+
+\begin{proof}
+The shift \(u\mapsto\operatorname{sn}(K+u\mid m)\) equals \(\operatorname{cd}(u\mid m)\). It is even, \(4K\)-periodic, and strictly decreasing on \((0,2K)\). The strict decrease follows from \(\operatorname{cd}'(u\mid m)=-(1-m)\operatorname{sn}(u\mid m)/\operatorname{dn}^2(u\mid m)\), since \(\operatorname{sn}\) is positive on that interval \cite[Tables 22.4.1--3]{dlmfPeriods}\cite[Table 22.13.1]{dlmfDerivatives}. The cosine \(u\mapsto\cos(\pi u/(2K))\) has the same period, evenness and strict decrease. Folding each argument into \([0,2K]\) therefore preserves the ordering for both functions. The sign in \eqref{eq:witness} is the sign of
+\[
+\cos\bigl(2\pi(x_1+x_2)\bigr)-\cos\bigl(2\pi(x_1-x_2)\bigr)
+=-2\sin(2\pi x_1)\sin(2\pi x_2).
+\]
+Each sine flips sign at the bin boundaries, giving parity of the two indices.
+\end{proof}
+
+At \(m=0,\ .90,\ .99\), the archived ungated check classified all 200,000 points correctly for each value on one common random sample. The smallest observed \(\lvert F_m\rvert\) was \(1.49\times10^{-6}\), \(4.03\times10^{-7}\), and \(8.28\times10^{-8}\), respectively. The archive also checked a gated version by setting \(z_\pm=x_1\pm x_2+10\), frequencies \(4K\), phases \(K-40K\), amplitudes \(1,-1\), and setting the third amplitude and bias to zero. These \(\tanh(z_\pm)\) factors approximate unity and each of the three checks again returned 200,000 correct. The theorem concerns the ungated construction. Figure~\ref{fig:dz-exact} shows the \(m=0.99\) case.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.62\linewidth]{figures/dz-exact-checkerboard.png}
+\caption{\textbf{Two independently projected Jacobi waves reproduce the checkerboard exactly.}
+Decision map of the ungated construction \eqref{eq:witness} for \(m=0.99\). Every bin takes its target parity, in contrast with the best single projection in Figure~\ref{fig:geometry}(D). Archived output of the decoupled Dzhanibekov experiment \cite{xorDecoupledArchive}.}
+\label{fig:dz-exact}
+\end{figure}
+
+\Needspace{9\baselineskip}
+\section{Three-phase neurons}\label{sec:phase}
+Three equal-frequency sine waves separated by \(120^\circ\) cancel point by point, since the three complex cube roots of unity sum to zero---a balanced power-grid cancellation motif highlighted in \cite{thelaboratory2026powergrid} that motivated this neuron family. The three-phase experiment uses that fixed phase geometry, then lets each wave carry a learned pair of sine and cosine coefficients. For the independent model, the score is
+\begin{equation}
+L(x)=b+\sum_{k=0}^{2}\tanh(z_k)
+  \left[r_k\sin(\omega_k z_k+\delta_k)+i_k\cos(\omega_k z_k+\delta_k)\right],
+\qquad \delta_k=-2\pi k/3 .
+\end{equation}
+The equal-weight raw waveform check in the experiment left a maximum absolute residual of \(2.68\times10^{-7}\) in FP32. A plotted unequal-weight example had peak-to-peak range \(3.65\) \cite{xorPhaseArchive}.
+
+With one \(z\) and one frequency, summing branches at fixed phase offsets gives a single sine/cosine combination. Independent projections \(z_k\) let each branch carve its own bands. Rotating each sine/cosine coefficient pair absorbs its fixed offset, so the independent offset and zero-offset variants span the same score family. Their archived runs start with the same raw coefficients, which puts the two variants at different points in that family. The two-branch model uses a \(180^\circ\) offset. Both branch count and offset change in that comparison.
+
+\Needspace{8\baselineskip}
+\subsection{Three-phase runs and ablations}
+The three-phase suite uses five seeds and 900 full-batch Adam updates at learning rate \(0.025\). It fits 2,000 dense points over \([-1.2,1.2]^2\) and 3,000 checkerboard points over \([-2,2]^2\), with 10,000 and 12,000 validation points, respectively. It chooses between checkpoints at updates 451 and 900 by validation accuracy, breaking ties by BCE. The four corners are coded as \(\{-1,1\}^2\) and reused for fitting and scoring.
+
+On this protocol, the shared and independent \(120^\circ\) variants both scored every corner correctly across all five seeds. Their mean dense validation scores were \(83.14\%\) and \(99.31\%\), respectively. On checkerboard the same comparison was \(52.80\%\) and \(72.31\%\). Three independent waves without offsets reached \(99.13\%\) and \(69.42\%\). Table~\ref{tab:phase} includes the two-wave ablation and the single Wiggle control. Figure~\ref{fig:phase-maps} shows the learned boundaries: the single and shared models draw parallel bands, which is all one projection allows, and the shared dense-XOR model stops at \(83.1\%\), next to the \(5/6\) bound. Figure~\ref{fig:phase-components} shows how the separate phase components of a learned unit add up to the XOR sign change.
+\begin{table}[htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Three-phase runs and ablations.}
+The four points use the same inputs for fitting and scoring. Dense and checkerboard entries are means across five validation-selected scores. Params counts trainable scalars per scored unit \cite{xorPhaseArchive}.}
+\label{tab:phase}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Model & Params & Four points (\%) & Dense XOR (\%) & Checkerboard (\%) \\
+\midrule
+Single Wiggle                   & 7  & 100 & 83.19 & 51.53 \\
+Three shared, with offsets      & 11 & 100 & 83.14 & 52.80 \\
+Three independent, with offsets & 19 & 100 & 99.31 & 72.31 \\
+Two independent, with offsets   & 13 & 100 & 89.44 & 62.91 \\
+Three independent, zero offsets & 19 & 100 & 99.13 & 69.42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{figures/three-phase-boundaries.png}
+\caption{\textbf{Learned three-phase decision boundaries.}
+Rows: four points (coded \(\{-1,1\}^2\); circles class 0, crosses class 1), dense XOR and checkerboard. Columns: single Wiggle control, three shared \(120^\circ\) waves and three independent \(120^\circ\) waves. Each panel shows the validation-selected best of five seeds over \([-2,2]^2\), with the zero-logit contour as the decision boundary. Panel titles give mean and best validation accuracy (Table~\ref{tab:phase}). Archived output of the three-phase experiment \cite{xorPhaseArchive}.}
+\label{fig:phase-maps}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/three-phase-components.png}
+\caption{\textbf{Learned three-phase components on dense XOR.}
+Cross-sections of a learned three-phase unit at \(x_2=+0.7\) and \(x_2=-0.7\). The three phase components (coloured) stay distinct. Their learned sum (black), the classification logit, changes sign at \(x_1=0\) with opposite orientation in the two half-planes, which is the XOR sign change. Archived output of the three-phase experiment \cite{xorPhaseArchive}.}
+\label{fig:phase-components}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\section{Unified four-round comparison}\label{sec:rounds}
+The comparison uses the full primitive catalogue, giving 3,364 ordered products of 58 primitives. The 29 standalone entries add scalar affine, oscillating and bio-inspired mechanisms, the Dzhanibekov banks, and the three-phase banks. The XOR rounds each have 3,393 entries. The two learnable RRF controls bring the ranking round to 3,395. All models produce one score per example. Parameter count is recorded per fitted unit, and the shared- versus independent-projection comparisons report how that change affects the count.
+
+\subsection{Round 1. Four-point XOR}
+The fitting and scoring sets are the same four rows. Each update uses all four. The main outcome is the count of exact fits out of 3,000 attempts. This round asks which functions can fit XOR and how often the training finds such a fit.
+
+\subsection{Round 2. Dense XOR}
+Inputs come from the uniform square \([-1,1]^2\), with label \(1\) when \(x_1x_2<0\). The benchmark uses 3,072 fixed training points and 10,000 held-out points. The scores include held-out accuracy and BCE and the count of fits reaching \(95\%\). The \(5/6\) result in Theorem~\ref{thm:ridge} is a population bound. An individual score on the finite test draw can lie above it.
+
+\subsection{Round 3. Checkerboard}
+The training and held-out coordinates match Round 2. Define \(j(x)=\min(3,\lfloor2(x+1)\rfloor)\) on \([-1,1]\). The new label is \((j(x_1)+j(x_2))\bmod2\), giving alternating classes on the \(4\times4\) bins in Figure~\ref{fig:geometry}. Reporting follows Round 2. Theorem~\ref{thm:checker-ridge} caps any classifier of a single diagonal projection at \(163/210\), and Theorem~\ref{thm:checkerboard} gives an exact score with two projected waves. The random-start fits measure whether training finds accurate scores under the specified budget.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/projection-comparison.pdf}
+\caption{\textbf{From four corners to two-dimensional regions.}
+(A) Projection onto \(x_1+x_2\) places the two positive corners between the negative corners.
+(B) Dense XOR with the optimal shared-projection strip from Theorem~\ref{thm:ridge} \(\lvert x_1+x_2\rvert<2/3\). Hatching marks the part of the square misclassified by this strip.
+(C) The \(4\times4\) parity regions reproduced by the two-wave construction in Theorem~\ref{thm:checkerboard}.
+(D) The best single projection on the checkerboard (Theorem~\ref{thm:checker-ridge}): dashed lines at \(x_1+x_2=\pm2/7,\ \pm4/5,\ \pm4/3\) switch the predicted class, and hatching marks the misclassified area, exactly \(47/210\) of the square.}
+\label{fig:geometry}
+\end{figure}
+
+\Needspace{8\baselineskip}
+\subsection{Round 4. Learning to rank}
+The task ranks source documents among lexical candidates. The fixed input set uses an index of 149,373 documents and 192 training and 96 held-out queries derived from distinct source documents. Four channels retrieve the top 50 candidates each using TF-IDF cosine, character-trigram similarity, BM25 and Jaccard. The input for a channel is \(61/(60+r)\) at its one-based rank \(r\), and zero when the candidate is absent from that channel. Equal-weight reciprocal rank fusion (RRF) sums these features up to a constant factor \cite{cormack2009rrf}. The held-out score is mean reciprocal rank (MRR) of the designated source document with ties assigned their mean rank. Recall at 1, 5 and 10 and normalised discounted cumulative gain supplement MRR.
+
+The candidate pool has 26,875 training rows and 13,676 held-out rows. Source retrieval produced 190 training positives and 96 held-out positives. The saved split gives equal-weight RRF an MRR of \(0.7420\), fixed-weight RRF \(0.7579\), and BM25 alone \(0.9104\). For the input-independent null, predicting every held-out candidate negative gives \(99.30\%\) row accuracy and tying them gives MRR \(0.0141\). These are properties of the ranking fixture and its null, with provenance in the archived ranking inputs and scoring records \cite{xorRankingArchive}.
+
+\subsection{Design, parameter accounting and precision verification}\label{sec:params}
+Each round crosses unit, positive-wide and signed initialisation with IEEE FP32 (TF32 disabled) and FP64, using 3,500 Adam updates \cite{kingmaBaAdam}, learning rate \(0.02\) and binary cross-entropy loss. Round 1 uses all four corners per update; Rounds 2--4 use deterministic minibatches of 256 shared across all entries and seeds within a round. Ranking minibatches draw one quarter of their rows from labelled positives. Within each cell, the task, precision, budget and minibatch schedule are held fixed while the scalar-output unit varies.
+
+To match consumer GPU hardware throughput without compromising precision verification, all twelve FP32 cells (Rounds 1--4) and all three Round 1 FP64 cells evaluate the full 3,000-seed cohort (seed IDs \(0\) to \(2{,}999\)), while the nine heavy minibatch FP64 cells (Rounds 2--4, where measured FP64 throughput on the RTX 5060 Ti is \(0.392\text{ TFLOPS}\) versus \(14.95\text{ TFLOPS}\) in FP32, a \(1{:}38.2\) ratio) evaluate the exact seed-matched cohort \(0\) to \(299\) (300 seeds per entry). Across all 24 cells, the controlled sweep completes \(161{,}865{,}900\) scalar-output fits: \(61{,}074{,}000\) in Round 1, \(33{,}590{,}700\) in Round 2, \(33{,}590{,}700\) in Round 3 and \(33{,}610{,}500\) in Round 4. Ordered Wiggle pairs execute inside a custom register-resident CuPy NVRTC CUDA kernel verified to machine precision against the unfused PyTorch reference; standalone families execute via batched CUDA Graphs using the same fused Jacobi evaluator.
+
+The three initialisation profiles (\texttt{unit}, \texttt{positive-wide}, \texttt{signed}) govern all 3,364 ordered Wiggle pairs. Standalone families retain their native family initialisers from the original bio-inspired, Dzhanibekov, three-phase and rank-fusion scripts rather than forcing a foreign uniform distribution onto compartment, gate or multi-wave parameters; Section~\ref{sec:precision} quantifies the large performance degradation caused when mismatched pair profiles are forced onto standalone families.
+
+% COUNTS_BEGIN
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Trainable scalar counts in the controlled catalogue.}
+The XOR tasks have \(D=2\) and ranking has \(D=4\). Counts are per scalar-output unit, before replication over seeds. Every mechanism produces one scalar logit with zero hidden multilayer perceptron layers. RRF fusion has four weight logits, and its tanh version adds one scale. Dendritic counts include two compartment weights attached to zero padding at \(D=2\).}
+\label{tab:counts}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlrr@{}}
+\toprule
+Unit & Trainable scalars & XOR & Ranking \\
+\midrule
+Ordered Wiggle product (every pair) & \(D+4\) & 6 & 8 \\
+Standard affine neuron & \(D+1\) & 3 & 5 \\
+Bio Oscillating Neuron & \(D+4\) & 6 & 8 \\
+Bio Dendritic Compartment Neuron & \(4(\lceil D/4\rceil+1)+28\) & 36 & 36 \\
+Bio Sparse Event Neuron & \(D^2+2D+1\) & 9 & 25 \\
+Bio Hybrid Neuron & \(D^2+D+4(\lceil D/4\rceil+1)+28\) & 42 & 56 \\
+Dzhanibekov linear control & \(D+2\) & 4 & 6 \\
+Dzhanibekov one wave (nonlinear) & \(D+4\) & 6 & 8 \\
+Dzhanibekov bank single-wave control & \(D+5\) & 7 & 9 \\
+Dzhanibekov three-wave bank, shared & \(D+11\) & 13 & 15 \\
+Dzhanibekov three-wave bank, independent & \(3(D+4)+1\) & 19 & 25 \\
+Three-phase single Wiggle control & \(D+5\) & 7 & 9 \\
+Three-phase shared projection & \(D+9\) & 11 & 13 \\
+Three-phase independent, both offset settings & \(3(D+4)+1\) & 19 & 25 \\
+Two-phase independent control & \(2(D+4)+1\) & 13 & 17 \\
+Learnable RRF-Linear & 4 & \textemdash & 4 \\
+Learnable RRF-Tanh & 5 & \textemdash & 5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% COUNTS_END
+
+For XOR, the scorer assigns class \(1\) at nonnegative logit. Ranking reports query-wise MRR, Recall@1/5/10, nDCG@10 and the count of fits exceeding equal-weight RRF (\(0.7420\)). Summaries compute means over valid seeds while preserving explicit counts of valid, domain-invalid and non-finite attempts. Each of the 24 completed cells writes a summary CSV and a compressed NumPy per-seed archive under \path{data/controlled-sweep/}.
+
+\Needspace{10\baselineskip}
+\subsection{Round 1 results: four-point XOR across 61.1 million fits}\label{sec:r1}
+Expanding the four-point catalogue from 53 to 58 primitives and 30-fold in seeds confirms and sharpens every structural pattern from Section~\ref{sec:zoo} (Table~\ref{tab:r1-summary} and Figure~\ref{fig:r1-heatmap}). Across all six configurations, 1,392 of the 3,364 ordered pairs achieve at least one exact fit in every cell and 109 achieve 3,000 of 3,000 in every cell. FP32 and FP64 aggregate totals agree to within \(0.03\%\) across all three profiles.
+
+\begin{table}[htbp]
+\centering
+\small\setlength{\tabcolsep}{4.2pt}
+\caption{\textbf{Controlled Round 1 (four-point XOR) pair summary across all six configurations.}
+Each row evaluates all 3,364 ordered 6-parameter pairs across 3,000 seeds (\(10{,}092{,}000\) pair fits per cell; \(60{,}552{,}000\) total pair fits).}
+\label{tab:r1-summary}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Precision & Profile & Params & Pairs \(\geq1\) exact & Pairs 3,000/3,000 & Exact fits & Valid fits \\
+\midrule
+FP32 & Unit          & 6 & 2,053 & 1,090 & 4,656,780 & 7,674,301 \\
+FP32 & Positive-wide & 6 & 1,569 &   469 & 3,088,260 & 7,846,225 \\
+FP32 & Signed        & 6 & 2,468 &   337 & 4,813,600 & 7,545,823 \\
+FP64 & Unit          & 6 & 2,058 & 1,081 & 4,656,439 & 7,675,606 \\
+FP64 & Positive-wide & 6 & 1,576 &   465 & 3,088,917 & 7,845,771 \\
+FP64 & Signed        & 6 & 2,466 &   340 & 4,812,223 & 7,545,332 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{figures/round1-zoo-heatmap-float32.pdf}
+\caption{\textbf{Full-page controlled Round 1 solve-rate heatmaps and directional asymmetry across all \(58\times58\) ordered activation pairs (FP32, 3,000 seeds per pair).}
+All 58 individual primitive names are labelled in vector text on both axes so any ordered pair \((f,g)\) can be read directly on zoom. (A)--(C) Exact fit rates across unit, positive-wide and signed initialisation, grouped by catalogue family. (D) Positive-wide directional asymmetry \(M - M^{\mathsf T}\) (red: \(f\times g\) solves more seeds than \(g\times f\); blue: reverse), highlighting the 96 exact \(100\%\)-versus-\(0\%\) placement flips where Part 1's phase shift \(\phi\) rescues a primitive that stalls in bare Part 2.}
+\label{fig:r1-heatmap}
+\end{figure}
+
+Table~\ref{tab:r1-units} compares key non-oscillatory, oscillatory, Jacobi and standalone units. Non-oscillatory quadratic pairs solve four-point XOR reliably at 3,000 seeds: Identity \(\times\) Identity achieves 3,000/2,965/3,000 exact fits across unit/positive-wide/signed in both FP32 and FP64, and Square \(\times\) Constant 1 achieves 3,000/3,000/2,991. Reversing the factors to Constant 1 \(\times\) Square eliminates every positive-wide solution (3,000/0/3,000), confirming placement asymmetry at 30\(\times\) the archived seed count. Meanwhile, replacing sine with Jacobi \(\operatorname{sn}\) dramatically stabilises positive-wide fitting: Sin \(\times\) Tanh drops from 3,000 (\texttt{unit}) to 447 (\texttt{positive-wide}) and Cos \(\times\) Tanh collapses to 0, whereas Jacobi \(\operatorname{sn}(m=0.90)\times\tanh\) solves 2,841 of 3,000 and Jacobi \(\operatorname{sn}(m=0.99)\times\tanh\) solves 2,954 of 3,000 (\(98.5\%\)) under the exact same positive-wide draws. All eight independent multi-wave standalone units and Bio Dendritic (36p) solve 3,000 of 3,000 seeds in both precisions; affine controls and Constant 1 \(\times\) Constant 1 solve zero.
+
+\minihead{Low-rank parity algebra and placement asymmetry across the \(58\times58\) catalogue}
+Inspecting Figure~\ref{fig:r1-heatmap} reveals pronounced plaid striping rather than unstructured noise across the 3,364 nonlinear pairs. Singular-value decomposition of the mean-centred \(58\times58\) outcome matrices confirms that this structure is strongly low-rank in every round: just three singular modes capture \(78.7\%\) (Round 1 unit), \(71.2\%\) (Round 1 positive-wide), \(86.8\%\) (Round 1 signed), \(92.3\%\) (Round 2 dense XOR unit), \(87.7\%\) (Round 3 checkerboard unit) and \(86.0\%\) (Round 4 ranking signed) of total centred variance (\(84.0\%\)--\(98.6\%\) of raw matrix energy). Reordering all 58 primitives by exact mathematical parity, monotonicity and domain collapses the Round 1 plaid into a block multiplication table (Figure~\ref{fig:parity-blocks}): Even Bowl \(\times\) Even Bowl (\(97\%\) block mean), Even Bowl \(\times\) Even Bell (\(95\%\)), Even Bell \(\times\) Even Bowl (\(92\%\)), Odd Periodic \(\times\) Odd Periodic/Monotonic (\(84\%\)/\(82\%\)) and Positive-Monotonic \(\times\) Even Bowl (\(84\%\)) reliably form the non-monotonic fold required by XOR, whereas Positive-Monotonic \(\times\) Positive-Monotonic collapses to \(17\%\), Even Bell \(\times\) Even Bell drops to \(23\%\) (two decaying bells starve gradients on the outer XOR corners), and domain-restricted primitives produce the pale zero-bands. Under positive-wide initialisation, matrix symmetry \(\operatorname{corr}(M, M^{\mathsf T})\) falls from \(0.786\) (unit) to \(0.536\) and yields 96 exact \(100\%\)-versus-\(0\%\) directional flips (e.g.\ Identity \(\times\) Cosh/Sech, Square \(\times\) Cube/Constant 1 and Absolute \(\times\) Cosh/Sech/Laplace/Cauchy), because Part 1's trainable phase \(\phi\) can slide a vertex or zero-crossing into the shifted positive input cloud whereas bare Part 2 remains stranded on its monotonic tail.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{figures/round1-parity-blocks-float32.pdf}
+\caption{\textbf{Full-page parity-reordered \(58\times58\) solve-rate block algebra and four-round low-rank SVD spectrum (FP32).}
+(A) Round 1 unit solve rates with all 58 primitives individually labelled and grouped by exact functional parity, monotonicity and domain; red dividers separate the six classes. (B) Mean solve rate (\%) inside each \(6\times6\) class block, exposing the underlying XOR parity multiplication table (\texttt{Odd \(\times\) Odd}, \texttt{Even Bowl \(\times\) Even/Positive}, versus double-bell collapse at \(23\%\) and double positive-monotonic collapse at \(17\%\)). (C) Cumulative centred-SVD variance across Ranks 1--8 for all four benchmark rounds, showing that 3--4 modes govern most of the \(58\times58\) structure across every task.}
+\label{fig:parity-blocks}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Controlled Round 1 (four-point XOR) exact fits out of 3,000 seeds for representative pairs and standalone units.}
+Standalone units use their native family initialisers (invariant across pair profiles). Parameter counts are exact trainable scalars.}
+\label{tab:r1-units}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{FP32 (exact / 3,000)} & \multicolumn{3}{c}{FP64 (exact / 3,000)} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Unit & Params & Unit & Pos-wide & Signed & Unit & Pos-wide & Signed \\
+\midrule
+Identity \(\times\) Identity & 6 & 3,000 & 2,965 & 3,000 & 3,000 & 2,965 & 3,000 \\
+Square \(\times\) Constant 1 & 6 & 3,000 & 3,000 & 2,991 & 3,000 & 3,000 & 2,991 \\
+Constant 1 \(\times\) Square & 6 & 3,000 & 0 & 3,000 & 3,000 & 0 & 3,000 \\
+Constant 1 \(\times\) Constant 1 (null) & 6 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Sin \(\times\) Tanh & 6 & 3,000 & 447 & 2,994 & 3,000 & 447 & 2,995 \\
+Cos \(\times\) Tanh & 6 & 3,000 & 0 & 2,995 & 3,000 & 0 & 2,995 \\
+Cosh \(\times\) Tanh & 6 & 0 & 3,000 & 2,969 & 0 & 3,000 & 2,969 \\
+Jacobi \(\operatorname{sn}(m=0.90)\times\text{Tanh}\) & 6 & 3,000 & 2,841 & 2,861 & 3,000 & 2,841 & 2,861 \\
+Jacobi \(\operatorname{sn}(m=0.99)\times\text{Tanh}\) & 6 & 3,000 & 2,954 & 2,766 & 3,000 & 2,954 & 2,766 \\
+\midrule
+Simple Standard Neuron & 3 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Bio Oscillating Neuron & 6 & 2,898 & 2,898 & 2,898 & 2,898 & 2,898 & 2,898 \\
+Bio Sparse Event Neuron & 9 & 907 & 907 & 907 & 907 & 907 & 907 \\
+Bio Dendritic Neuron & 36 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 \\
+Bio Hybrid Neuron & 42 & 2,452 & 2,452 & 2,452 & 2,440 & 2,440 & 2,440 \\
+Dz3 Shared Mix Natural & 13 & 2,997 & 2,997 & 2,997 & 2,997 & 2,997 & 2,997 \\
+Dz3 Independent Mix Natural & 19 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 \\
+ThreePhase Shared (\(120^\circ\)) & 11 & 2,998 & 2,998 & 2,998 & 2,998 & 2,998 & 2,998 \\
+ThreePhase Independent (\(120^\circ\)) & 19 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 & 3,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{10\baselineskip}
+\subsection{Round 2 results: dense XOR and breaking the \texorpdfstring{\(5/6\)}{5/6} ridge ceiling}\label{sec:r2}
+Round 2 empirically tests Theorem~\ref{thm:ridge} across \(30{,}276{,}000\) ordered-pair fits in FP32 (3,364 pairs \(\times\) 3,000 seeds \(\times\) 3 profiles). Not a single pair fit reaches \(95\%\): zero of 3,364 pairs pass in any profile, and the single highest held-out seed accuracy across all 30.3 million pair fits is \(83.92\%\) (\texttt{unit}), \(83.93\%\) (\texttt{positive-wide}) and \(83.96\%\) (\texttt{signed}), reflecting finite-sample variance on the 10,000-point held-out draw around the \(5/6 = 83.33\%\) population bound. The draw is slightly favourable: the exact optimal strip \(\lvert x_1+x_2\rvert<2/3\) of Theorem~\ref{thm:ridge} scores \(83.77\%\) on it. The leading pair, Constant 1 \(\times\) Sinc, is that strip found by training. With Part 1 constant its score is \(\operatorname{sinc}(z)+b\), a single bump in one projection. Seed-matched re-fits with the reference fitter reproduce the archived held-out accuracies on all 12 re-fitted seeds and converge to \(z\approx3.31(x_1+x_2)\) and \(b\approx-0.39\), the rule \(\lvert x_1+x_2\rvert<0.648\), against the optimal \(2/3\). Its population accuracy is \(83.30\%\), \(0.03\) points below the bound. Every shared-projection standalone obeys the same barrier: Dz3 Shared Mix Natural (13p) averages \(82.69\%\), Bio Oscillating (6p) \(82.48\%\) and ThreePhase Shared (11p) \(82.27\%\), all with zero seeds reaching \(95\%\).
+
+Removing hidden MLP layers does not prevent breaking Theorem~\ref{thm:ridge}: every multi-projection or compartmental single-layer mechanism clears \(95\%\) cleanly (Table~\ref{tab:r2-dense}). Bio Dendritic Neuron (36p) leads overall at \(99.48\%\pm0.06\%\) with 3,000 of 3,000 seeds \(\geq95\%\), followed by Bio Hybrid (42p, \(97.55\%\)) and ThreePhase Independent \(120^\circ\) (19p, \(96.97\%\) mean, \(98.89\%\) median, lowest BCE \(0.0791\)). Notably, the non-oscillatory Bio Sparse Event Neuron uses only \textbf{9 trainable parameters} yet reaches \(95.41\%\pm0.27\%\) with 2,998 of 3,000 seeds \(\geq95\%\), proving that elementwise input-dependent gating alone breaks the \(5/6\) ridge bound inside a single scalar unit. All five independent three-wave Dzhanibekov banks also reach \(94.25\%\)--\(95.30\%\) mean accuracy (medians \(98.18\%\)--\(98.98\%\), maxima up to \(99.54\%\)), and the two-wave control reaches \(91.98\%\) (median \(98.57\%\)).
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption{\textbf{Controlled Round 2 (dense XOR, FP32, 3,000 seeds) top ordered pairs and single-layer standalone units.}
+Pairs are annotated with their initialisation profile (\texttt{u}: unit, \texttt{p}: positive-wide, \texttt{s}: signed); standalones use native initialisers. Zero of 3,364 pairs reached \(95\%\) in any profile.}
+\label{tab:r2-dense}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Unit & Params & Mean \(\pm\) SD (\%) & Median (\%) & Max (\%) & \(\geq95\%\) & BCE \\
+\midrule
+Constant 1 \(\times\) Sinc (u/s) & 6 & \(83.88\pm0.01\) & 83.88 & 83.89 & 0 & 0.4584 \\
+Cosh \(\times\) Jacobi \(\operatorname{sn}^*\) (\(m=.90\), u) & 6 & \(83.88\pm0.02\) & 83.88 & 83.92 & 0 & 0.3664 \\
+Log barrier \(\times\) Smooth abs (s) & 6 & \(83.86\pm0.02\) & 83.86 & 83.89 & 0 & 0.3517 \\
+Square \(\times\) Cauchy (p) & 6 & \(83.84\pm0.01\) & 83.84 & 83.87 & 0 & 0.3568 \\
+\midrule
+Bio Dendritic Neuron & 36 & \(99.48\pm0.06\) & 99.47 & 99.71 & 3,000 & 0.2310 \\
+Bio Hybrid Neuron & 42 & \(97.55\pm2.21\) & 97.69 & 99.10 & 2,960 & 0.1794 \\
+ThreePhase Independent (\(120^\circ\)) & 19 & \(96.97\pm5.05\) & 98.89 & 99.47 & 2,591 & 0.0791 \\
+ThreePhase Independent (No Offsets) & 19 & \(96.71\pm5.30\) & 98.88 & 99.46 & 2,529 & 0.0849 \\
+Bio Sparse Event Neuron & 9 & \(95.41\pm0.27\) & 95.35 & 96.04 & 2,998 & 0.1322 \\
+Dz3 Independent Elliptic (\(m=.90\)) & 19 & \(95.30\pm6.42\) & 98.98 & 99.54 & 2,195 & 0.1093 \\
+Dz3 Independent Sines & 19 & \(95.19\pm5.97\) & 98.78 & 99.54 & 2,013 & 0.1189 \\
+Dz3 Independent Mix Natural & 19 & \(95.00\pm6.38\) & 98.76 & 99.50 & 2,113 & 0.1169 \\
+Dz3 Independent Mix Normalised & 19 & \(94.78\pm5.77\) & 98.18 & 99.49 & 2,000 & 0.1236 \\
+Dz3 Independent Elliptic (\(m=.99\)) & 19 & \(94.25\pm7.25\) & 98.94 & 99.48 & 2,108 & 0.1264 \\
+TwoPhase Independent (\(180^\circ\)) & 13 & \(91.98\pm7.63\) & 98.57 & 99.27 & 1,636 & 0.1820 \\
+Dz3 Shared Mix Natural & 13 & \(82.69\pm1.14\) & 82.54 & 83.85 & 0 & 0.3577 \\
+Bio Oscillating Neuron & 6 & \(82.48\pm0.14\) & 82.47 & 83.82 & 0 & 0.4445 \\
+ThreePhase Shared (\(120^\circ\)) & 11 & \(82.27\pm3.90\) & 83.52 & 83.74 & 0 & 0.3699 \\
+Simple Standard Neuron & 3 & \(65.79\pm0.58\) & 65.99 & 66.80 & 0 & 0.6931 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{10\baselineskip}
+\subsection{Round 3 results: \texorpdfstring{\(4\times4\)}{4x4} checkerboard capacity versus optimisation}\label{sec:r3}
+Round 3 reveals the sharpest structural contrast in the entire study (Table~\ref{tab:r3-checker}). Under random-start Adam, \textbf{6-parameter localised-envelope oscillatory pairs achieve the highest mean accuracy across all 3,393 units}: Laplace \(\times\) Sin and Sech \(\times\) Sin both reach \(77.84\%\pm0.01\%\) under unit initialisation (BCE \(0.4742\)), while 39 pairs exceed \(75\%\) mean accuracy under positive-wide initialisation, led by Cauchy \(\times\) Wiggle (\(77.66\%\pm0.01\%\)), Laplace \(\times\) Wiggle (\(77.64\%\pm0.01\%\)) and Sech \(\times\) Wiggle (\(77.63\%\pm0.01\%\)). Every single-projection unit, however, encounters a hard geometric wall near \(78.3\%\) (best single-seed pair across 30.3 million fits: Triangle \(\times\) Cauchy at \(78.28\%\) in \texttt{signed}; best shared standalone: Dz3 Shared Mix Natural at \(78.33\%\)), corresponding to aligning alternating bands along one diagonal of the \(4\times4\) grid. Theorem~\ref{thm:checker-ridge} gives the population value of this wall, \(163/210\) (\(77.62\%\)) over the whole square; on the 10,000 held-out points the exact optimal single-projection rule scores \(78.19\%\).
+
+Only independent multi-wave banks break past that \(\sim78.3\%\) wall. Although their mean accuracies sit lower due to multi-modal convergence (\(70.84\%\pm8.53\%\) for Dz3 Independent Mix Normalised, \(67.63\%\) for Natural, \(63.70\%\) for ThreePhase Independent \(120^\circ\)), their upper tails reach \(90.47\%\)--\(94.36\%\), and \textbf{Dz3 Independent Sines (19p) reaches \(96.96\%\) on its top seed (1 of 3,000 \(\geq95\%\))}, demonstrating that the two-wave parity basin of Theorem~\ref{thm:checkerboard} is reachable by random-start Adam within a single 19-parameter layer, even though its basin of attraction is narrow. Conversely, Bio Dendritic (36p), which dominated dense XOR at \(99.48\%\), drops to \(52.78\%\) (max \(60.91\%\)), and Bio Sparse Event (9p) drops to \(54.16\%\) (max \(59.89\%\)): four local dendritic compartments suffice for a four-quadrant sign flip, not for sixteen alternating checkerboard cells.
+
+The leading pairs owe their result to the localised factor. Constant 1 \(\times\) Sin, which differs from Laplace \(\times\) Sin and Sech \(\times\) Sin only in having a constant Part 1, averages \(47.94\%\) over the same 3,000 seeds, about 30 points lower; its projection weights never leave the small-initialisation regime (seed 0 keeps \(\lvert w_i\rvert<0.1\) throughout). Seed-matched re-fits of the leading pairs with the reference fitter (seeds 0--11) reproduce the archived held-out accuracies to within \(0.03\) points (Table~\ref{tab:r3-ceiling}) and show how the unit uses that factor. Laplace \(\times\) Sin modulates it strongly while its projection grows (\(\omega\) between \(1.1\) and \(1.8\) for the first 1,600 updates), and the projection settles on the diagonal, \(z\approx5.85(x_1+x_2)+7.87\). Flattening the factor (\(\omega=\phi=0\), Adam state cleared) at update 0, 200, 400, 800 or 1,600 and continuing to 3,500 updates leaves every run of all three pairs between \(45.4\%\) and \(57.4\%\), against \(77.6\%\)--\(77.9\%\) with the learned factor (\path{verify_envelope_ablation.py}). Training then configures the factor to this binary target: Part 1's frequency and phase end close to zero (\(\lvert\omega\rvert<0.01\)), and the factor stays within \([0.9986,1]\) over the square for Sech and Cauchy and within \([0.85,1]\) for Laplace. Substituting a constant 1 after training therefore changes at most \(0.022\%\) of decisions, while still rescaling the Laplace pair's oscillatory term by up to \(15\%\). With six parameters the leading pairs come within \(0.35\) points of the exact optimal single-projection rule on the same held-out points (\(78.19\%\)). Over the whole square they reach \(77.19\%\) (Laplace \(\times\) Sin, Sech \(\times\) Sin) to \(77.33\%\) (Cauchy \(\times\) Wiggle), the latter above the best single-sinusoid stripe rule we found (\(77.27\%\)) because its \(\tanh\) gate reshapes one corner band.
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption{\textbf{Controlled Round 3 (\(4\times4\) checkerboard, FP32, 3,000 seeds) top ordered pairs and single-layer standalone units.}
+6-parameter localised-oscillatory pairs lead average accuracy with near-zero spread, while 19-parameter independent multi-wave banks uniquely breach the \(\sim78.3\%\) single-projection ceiling.}
+\label{tab:r3-checker}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Unit & Params & Mean \(\pm\) SD (\%) & Median (\%) & Max (\%) & \(\geq95\%\) & BCE \\
+\midrule
+Laplace \(\times\) Sin (u) & 6 & \(77.84\pm0.01\) & 77.85 & 77.88 & 0 & 0.4754 \\
+Sech \(\times\) Sin (u) & 6 & \(77.84\pm0.01\) & 77.84 & 77.86 & 0 & 0.4742 \\
+Cauchy \(\times\) Wiggle (p) & 6 & \(77.66\pm0.01\) & 77.66 & 77.69 & 0 & 0.4841 \\
+Laplace \(\times\) Wiggle (p) & 6 & \(77.64\pm0.01\) & 77.64 & 77.71 & 0 & 0.4859 \\
+Sech \(\times\) Jacobi \(\operatorname{sn}^*\) (\(m=.90\), s) & 6 & \(72.80\pm9.58\) & 77.44 & 78.08 & 0 & 0.5248 \\
+\midrule
+Dz3 Independent Mix Normalised & 19 & \(70.84\pm8.53\) & 74.20 & 93.36 & 0 & 0.5385 \\
+Dz3 Independent Mix Natural & 19 & \(67.63\pm8.56\) & 64.46 & 90.47 & 0 & 0.5682 \\
+Dz3 Independent Sines & 19 & \(67.40\pm8.46\) & 64.98 & 96.96 & 1 & 0.5748 \\
+Dz3 Independent Elliptic (\(m=.90\)) & 19 & \(67.22\pm8.52\) & 63.36 & 86.07 & 0 & 0.5757 \\
+Dz3 Independent Elliptic (\(m=.99\)) & 19 & \(67.10\pm7.44\) & 64.78 & 84.28 & 0 & 0.5697 \\
+Dz3 Shared Mix Natural & 13 & \(65.04\pm8.08\) & 61.76 & 78.33 & 0 & 0.6116 \\
+ThreePhase Independent (No Offsets) & 19 & \(63.74\pm9.21\) & 62.32 & 93.77 & 0 & 0.6004 \\
+ThreePhase Independent (\(120^\circ\)) & 19 & \(63.70\pm9.02\) & 62.30 & 94.36 & 0 & 0.6034 \\
+Bio Hybrid Neuron & 42 & \(61.43\pm2.54\) & 61.49 & 73.99 & 0 & 0.6118 \\
+TwoPhase Independent (\(180^\circ\)) & 13 & \(59.92\pm8.92\) & 61.81 & 79.75 & 0 & 0.6369 \\
+Bio Sparse Event Neuron & 9 & \(54.16\pm1.05\) & 54.37 & 59.89 & 0 & 0.6467 \\
+Bio Dendritic Neuron & 36 & \(52.78\pm5.67\) & 55.04 & 60.91 & 0 & 0.6656 \\
+Simple Standard Neuron & 3 & \(50.86\pm0.18\) & 50.93 & 51.01 & 0 & 0.6933 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Single-projection ceilings on the \(4\times4\) checkerboard.}
+Population accuracy is exact where marked, otherwise measured on a \(4000\times4000\) midpoint grid over \([-1,1]^2\). Held-out accuracy uses the controlled 10,000-point draw. Learned rows are seed-matched re-fits with the reference fitter (FP32, 3,500 updates, seeds 0--11), which reproduce the archived per-seed held-out accuracies; values are means over the 12 seeds. Reproduced by \texttt{verify\_single\_projection\_ceilings.py}.}
+\label{tab:r3-ceiling}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Rule or unit & Population (\%) & Held-out (\%) \\
+\midrule
+Constant 1 \(\times\) Sin, learned (unit) & 47.97 & 47.95 \\
+Diagonal stripes at the natural period & 75.00 (exact) & \textemdash \\
+Cos \(\times\) Gaussian cosine, learned (positive-wide) & 77.09 & 77.62 \\
+Laplace \(\times\) Sin, learned (unit) & 77.19 & 77.85 \\
+Sech \(\times\) Sin, learned (unit) & 77.19 & 77.84 \\
+Best single sinusoid, \(\sin(a(x_1+x_2)+c)>\beta\) & 77.27 & \textemdash \\
+Cauchy \(\times\) Wiggle, learned (positive-wide) & 77.33 & 77.66 \\
+Best single projection (Theorem~\ref{thm:checker-ridge}) & 77.62 (\(=163/210\)) & 78.19 \\
+Two independent waves (Theorem~\ref{thm:checkerboard}) & 100 (exact) & \textemdash \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{10\baselineskip}
+\subsection{Round 4 results: source-document learning to rank}\label{sec:r4}
+Round 4 tests whether the same scalar-output units fuse four sparse lexical retrieval channels better than rank-fusion baselines (Table~\ref{tab:r4-ltr} and Figure~\ref{fig:four-rounds}). On the 96 held-out queries, equal-weight RRF scores \(0.7420\) MRR, fixed-weight RRF scores \(0.7579\), both learnable RRF controls (4--5p) reach \(0.8485\pm0.0000\), and BM25 alone scores \(0.9104\). Constant 1 \(\times\) Constant 1 confirms the null control at \(0.0141\) MRR despite \(99.30\%\) majority-class row accuracy.
+
+Across the 3,364 ordered 8-parameter Wiggle pairs, 1,905 (\texttt{unit}), 1,843 (\texttt{positive-wide}) and 1,617 (\texttt{signed}) beat equal-weight RRF on 3,000-seed mean MRR, and \textbf{583 (\texttt{unit}), 329 (\texttt{positive-wide}) and 329 (\texttt{signed}) beat BM25 (\(0.9104\))}. Peak mean MRR reaches \(0.9205\pm0.0000\) (\(R@1=0.8750\), \(R@5=0.9792\), \(R@10=0.9896\), \(\text{nDCG@10}=0.9374\), 3,000/3,000 seeds \(>\) equal RRF) for Gaussian \(\times\) Identity (\texttt{unit}) and Tanh \(\times\) Constant 1 (\texttt{positive-wide}), and \(0.9184\pm0.0022\) for Jacobi \(\operatorname{sn}(m=0.99)\times\text{Cosh}\) (\texttt{signed}). Among standalones, Dz3 Independent Elliptic (\(m=0.99\), 25p) leads mean MRR at \(0.9020\pm0.0137\) (3,000/3,000 \(>\) equal RRF, \(R@10=0.9972\), max seed \(0.9237\)), followed by Bio Dendritic (36p, \(0.8960\)), Dz3 Independent Mix Natural (25p, \(0.8960\)), Dz Linear (6p, \(0.8953\)) and ThreePhase Independent \(120^\circ\) (25p, \(0.8921\)). Individual multi-wave seeds reach the highest single-seed MRR of the entire benchmark (\(0.9240\) for Dz3 Independent Elliptic \(m=0.90\)), yet smooth unimodal or monotonic 8-parameter pairs win average MRR with virtually zero seed variance because oscillatory standalones occasionally introduce non-monotonic rank inversions on sparse tail candidates.
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{2.8pt}
+\caption{\textbf{Controlled Round 4 (learning to rank, FP32, 3,000 seeds) baselines, top 8-parameter pairs and standalone units.}
+Held-out metrics over 96 queries (13,676 candidates). Column \texttt{\(>\)Eq} counts seeds beating equal-weight RRF (\(0.7420\)). Non-trainable baselines have zero learned parameters.}
+\label{tab:r4-ltr}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Unit & Params & MRR (Mean \(\pm\) SD) & Max & R@1 & R@5 & R@10 & nDCG & \(>\)Eq \\
+\midrule
+Equal-weight RRF (baseline) & 0 & 0.7420 & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Fixed-weight RRF (baseline) & 0 & 0.7579 & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+BM25 channel alone (baseline) & 0 & 0.9104 & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Constant 1 \(\times\) Constant 1 (null) & 8 & \(0.0141\pm0.0000\) & 0.0141 & .0000 & .0000 & .0000 & .0000 & 0 \\
+\midrule
+Gaussian \(\times\) Identity (u) & 8 & \(0.9205\pm0.0000\) & 0.9205 & .8750 & .9792 & .9896 & .9374 & 3,000 \\
+Tanh \(\times\) Constant 1 (p) & 8 & \(0.9205\pm0.0000\) & 0.9205 & .8750 & .9792 & .9896 & .9374 & 3,000 \\
+Gaussian \(\times\) Sinh (u) & 8 & \(0.9204\pm0.0000\) & 0.9204 & .8750 & .9792 & .9896 & .9374 & 3,000 \\
+Jacobi \(\operatorname{sn}(m=.99)\times\text{Cosh}\) (s) & 8 & \(0.9184\pm0.0022\) & 0.9195 & .8726 & .9792 & .9896 & .9359 & 3,000 \\
+Identity \(\times\) Identity (u/p/s) & 8 & \(0.9098\pm0.0000\) & 0.9098 & .8542 & .9792 & .9896 & .9295 & 3,000 \\
+Jacobi \(\operatorname{sn}(m=.99)\times\text{Tanh}\) (u) & 8 & \(0.9020\pm0.0070\) & 0.9057 & .8392 & .9792 & .9919 & .9241 & 3,000 \\
+Sin \(\times\) Tanh (u) & 8 & \(0.8805\pm0.0266\) & 0.9057 & .8092 & .9688 & .9896 & .9069 & 3,000 \\
+\midrule
+Dz3 Independent Elliptic (\(m=.99\)) & 25 & \(0.9020\pm0.0137\) & 0.9237 & .8450 & .9758 & .9972 & .9253 & 3,000 \\
+Bio Dendritic Neuron & 36 & \(0.8960\pm0.0238\) & 0.9209 & .8330 & .9762 & .9894 & .9190 & 2,998 \\
+Dz3 Independent Mix Natural & 25 & \(0.8960\pm0.0213\) & 0.9231 & .8355 & .9730 & .9960 & .9204 & 2,995 \\
+Dz Linear & 6 & \(0.8953\pm0.0008\) & 0.8971 & .8333 & .9769 & .9901 & .9183 & 3,000 \\
+Dz3 Independent Elliptic (\(m=.90\)) & 25 & \(0.8950\pm0.0231\) & 0.9240 & .8345 & .9725 & .9958 & .9197 & 2,989 \\
+ThreePhase Independent (\(120^\circ\)) & 25 & \(0.8921\pm0.0250\) & 0.9228 & .8306 & .9708 & .9958 & .9174 & 2,987 \\
+Bio Hybrid Neuron & 56 & \(0.8855\pm0.0453\) & 0.9238 & .8139 & .9690 & .9903 & .9115 & 2,922 \\
+Simple Standard Neuron & 5 & \(0.8837\pm0.0066\) & 0.8957 & .8140 & .9688 & 1.0000 & .9124 & 3,000 \\
+Bio Sparse Event Neuron & 25 & \(0.8816\pm0.0518\) & 0.9147 & .8222 & .9550 & .9760 & .9044 & 2,933 \\
+Learnable RRF-Linear / Tanh & 4 / 5 & \(0.8485\pm0.0000\) & 0.8485 & .7708 & .9375 & .9896 & .8822 & 3,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{figures/controlled-four-rounds-unit-float32.pdf}
+\caption{\textbf{Unified four-round comparison of single-output mechanisms (FP32, 3,000 seeds, unit pair profile and native standalone initialisers).}
+Exact trainable parameter counts appear in parentheses. (A) Four-point XOR exact fit rate. (B) Dense XOR mean accuracy against Theorem~\ref{thm:ridge}'s \(5/6\) ceiling (red dashed line). (C) \(4\times4\) checkerboard mean accuracy, led by 6-parameter localised-oscillatory pairs. (D) Source-document learning to rank mean MRR against equal-weight RRF (red) and BM25 alone (green).}
+\label{fig:four-rounds}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\subsection{Initialisation sensitivity and paired FP32/FP64 precision verification}\label{sec:precision}
+Two methodological checks safeguard the four-round results above. First, comparing the archived profile-forced standalone runs (\path{archive_profile_forced_standalones/}) against the restored native family initialisers demonstrates why forcing a pair profile onto unrelated multi-wave or compartmental architectures confounds geometry with starting scale: forcing positive-wide uniform draws onto Bio Dendritic collapsed Round 1 exact fits from 3,000 to 368 of 3,000 (and Bio Sparse Event from 907 to 0), while forcing \texttt{[0, 1]} unit draws onto Dz3 Independent Mix Natural cut Round 2 dense XOR from \(95.00\%\) to \(82.42\%\) and Round 3 checkerboard from \(67.63\%\) to \(47.90\%\) (Dz3 Independent Mix Normalised: \(70.84\%\to52.94\%\)).
+
+Second, Table~\ref{tab:fp64-parity} evaluates exact seed-matched FP32 versus FP64 parity on identical initialisations (\texttt{0..2,999} in Round 1; \texttt{0..299} in Rounds 2--4) across all 12 \texttt{(round, profile)} cells. Across every completed round, validity-status agreement exceeds \(99.7\%\), median absolute score difference is zero, and no architectural ranking changes between IEEE FP32 and FP64.
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.6pt}
+\caption{\textbf{Exact seed-matched FP32 versus FP64 precision verification across all four rounds.}
+Each row compares identical seed cohorts (\texttt{0..n-1}) across all catalogue entries (3,393 in Rounds 1--3; 3,395 in Round 4). Score differences are computed over jointly valid fits (accuracy in percentage points for Rounds 1--3; MRR for Round 4).}
+\label{tab:fp64-parity}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Round & Profile & Seeds \(n\) & Agree (\%) & Valid 32/64 (\%) & Mean \(|\Delta|\) & Med \(|\Delta|\) \\
+\midrule
+% FP64_TABLE_START
+1. Four-point & Unit & 3,000 & 99.89 & 76.25 / 76.26 & 2.30 pp & 0.00 pp \\
+1. Four-point & Positive-wide & 3,000 & 99.97 & 77.94 / 77.93 & 2.08 pp & 0.00 pp \\
+1. Four-point & Signed & 3,000 & 99.93 & 74.99 / 74.98 & 1.83 pp & 0.00 pp \\
+2. Dense XOR & Unit & 300 & 99.72 & 73.64 / 73.70 & 1.60 pp & 0.00 pp \\
+2. Dense XOR & Positive-wide & 300 & 99.92 & 75.21 / 75.23 & 1.18 pp & 0.00 pp \\
+2. Dense XOR & Signed & 300 & 99.80 & 73.10 / 73.18 & 1.68 pp & 0.00 pp \\
+3. Checkerboard & Unit & 300 & 99.80 & 76.11 / 76.13 & 0.42 pp & 0.00 pp \\
+3. Checkerboard & Positive-wide & 300 & 99.93 & 79.19 / 79.19 & 0.37 pp & 0.00 pp \\
+3. Checkerboard & Signed & 300 & 99.76 & 74.29 / 74.32 & 0.53 pp & 0.00 pp \\
+4. Ranking & Unit & 300 & 99.80 & 74.07 / 74.08 & 0.0277 & 0.0000 \\
+4. Ranking & Positive-wide & 300 & 99.96 & 75.58 / 75.59 & 0.0221 & 0.0000 \\
+4. Ranking & Signed & 300 & 99.86 & 74.09 / 74.14 & 0.0238 & 0.0000 \\
+% FP64_TABLE_END
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{9\baselineskip}
+\section{Discussion}\label{sec:discussion}
+Controlling depth strictly to scalar-output units, auditing parameter counts and restoring native family initialisers turns four disparate historical experiments into one coherent geometric progression.
+
+First, \textbf{four-point XOR does not require oscillation}, because any single-projection quadratic product (Identity \(\times\) Identity or Square \(\times\) Constant 1) separates the four corners cleanly across 3,000 seeds. Where periodic activations earn their keep on Round 1 is robustness to shifted coordinate regimes and factor ordering: Jacobi \(\operatorname{sn}(m=0.99)\times\tanh\) solves \(98.5\%\) of positive-wide starts where \(\sin\times\tanh\) drops to \(14.9\%\) and \(\cos\times\tanh\) collapses to zero.
+
+Second, \textbf{continuous dense XOR exposes the fundamental limit of a single projection}. Across 30.3 million ordered-pair fits, no 6-parameter pair reaches \(95\%\), confirming Theorem~\ref{thm:ridge}'s \(5/6\) ceiling empirically. Breaking that barrier does not require hidden MLP layers: internal multi-projection geometry inside a single unit suffices, whether through four lateral dendritic compartments (Bio Dendritic, 36p, \(99.48\%\)), three independently projected waves (ThreePhase / Dzhanibekov, 19p, \(94.25\%\)--\(96.97\%\)) or a non-oscillatory elementwise input gate using just 9 parameters (Bio Sparse Event, \(95.41\%\)).
+
+Third, \textbf{the \(4\times4\) checkerboard separates expressive capacity from random-start optimisability}. Every single-projection pair stalls at or below \(\sim78.3\%\), yet 6-parameter localised-envelope oscillatory pairs (Laplace \(\times\) Sin, Sech \(\times\) Sin, Cauchy \(\times\) Wiggle) converge to \(77.6\%\)--\(77.8\%\) on virtually every seed, outperforming every 19--42 parameter standalone on mean accuracy and coming within \(0.35\) points of the exact optimal single-projection rule on the held-out points (Theorem~\ref{thm:checker-ridge}). Their localised factor is what makes this reachable: Constant 1 \(\times\) Sin averages \(47.94\%\), and flattening the factor at any point in the first 1,600 updates leaves runs at \(45.4\%\)--\(57.4\%\). Independent three-wave banks are the only scalar-output architectures that break past \(78.3\%\), with Dz3 Independent Sines reaching \(96.96\%\) on its best seed---confirming that Theorem~\ref{thm:checkerboard}'s exact two-wave parity solution is reachable from random starts, though finding it reliably will require targeted initialisation or spectral curricula rather than extra dendritic compartments.
+
+Fourth, \textbf{source-document learning to rank inverts the complexity trade-off}. On four sparse, positively correlated lexical rank features, smooth unimodal or monotonic 8-parameter Wiggle pairs (Gaussian \(\times\) Identity, Tanh \(\times\) Constant 1, Jacobi \(\operatorname{sn}\times\text{Cosh}\)) achieve \(0.9184\)--\(0.9205\) MRR with near-zero seed variance, beating both equal-weight RRF (\(0.7420\)) and BM25 alone (\(0.9104\)). Higher-capacity oscillatory standalones reach slightly higher single-seed maxima (\(0.9240\)) but trail on mean MRR (\(0.88\)--\(0.90\)) because periodic ripples introduce rank inversions across seeds.
+
+Together, the four rounds establish a practical rule for single-neuron activation design: match the unit's internal geometry to the task's projection structure. One projection with a smooth or localised-oscillatory product excels on low-dimensional rank fusion and diagonal parity bands; independent projections or input-dependent gates are indispensable once the target requires crossing a ridge ceiling in two or more coordinates.
+
+\frontheading{Data and research materials}
+The accompanying \path{README.md} maps all scripts, kernels and datasets. Original zoo histories, synthetic inputs, historical Dzhanibekov and three-phase outcomes, and frozen ranking features in \path{data/ranking_inputs.npz} are preserved intact with their provenance archives. The superseded mixed-depth comparison and profile-forced standalone runs are preserved separately in \path{data/superseded_mixed_depth_draft.zip} and \path{data/controlled-sweep/archive_profile_forced_standalones/}. The controlled benchmark uses \path{run_controlled_sweep.py}, \path{activation_zoo_single_neuron.py}, \path{bio_single_units.py} and the fused NVRTC CUDA engine \path{fused_pair_cuda.py}; summaries and empirical figures are reproduced by \path{analyze_controlled_sweep.py}, and the geometry diagram by \path{make_figure.py}. The single-projection ceilings, the scores of the optimal rules on the controlled draws and the seed-matched re-fits behind Table~\ref{tab:r3-ceiling} are reproduced by \path{verify_single_projection_ceilings.py}, which writes \path{data/single_projection_ceilings.json}; the envelope ablation and flattening interventions in Section~\ref{sec:r3} are reproduced by \path{verify_envelope_ablation.py}, which writes one record per pair, envelope setting and seed to \path{data/envelope_ablation.json}. The archived Dzhanibekov decision maps and waveforms (Figures~\ref{fig:dz-waves}, \ref{fig:dz-maps} and~\ref{fig:dz-exact}) and the three-phase boundary and component plots (Figures~\ref{fig:phase-maps} and~\ref{fig:phase-components}) are reproduced unchanged from the original experiment folders.
+
+\appendix
+\section{Decoupled CPU release pilot}\label{app:archive}
+The five-seed pilot used 900 updates, learning rate \(0.03\), FP32 on CPU, batch size 256 and 16 Fourier terms. It generated the train/test coordinates from the same input recipe as the main run. Here the shared natural mix scored \(82.74\%\) dense and \(63.35\%\) on the checkerboard, while the independently projected natural mix scored \(92.24\%\) and \(69.79\%\). The main and pilot construction records describe the same deterministic numerical sample and are counted once.
+
+\clearpage
+\frontheading{References}
+{\renewcommand*{\bibfont}{\normalfont\small}%
+\printbibliography[keyword=author,heading=subbib,title={Author Sources, Reading Chain \& Direct Inspirations}]
+\medskip
+\noindent\textit{Provenance note: The entries below were not read by the author during discovery. They were consulted independently by AI research agents (ChatGPT, Codex and Antigravity) solely to verify mathematical identities, formalise proofs, check standard baselines or cite taxonomy conventions, illustrating the gap between the self-taught discovery trail above and formal literature verification.}
+\printbibliography[keyword=agent,heading=subbib,title={Agent-Consulted Verification \& Background Literature}]}
+\end{document}

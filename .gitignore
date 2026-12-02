@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.work.npy
+.cupy_cache/
+data/*
+!data/ranking_inputs.npz
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.run.xml
+main-blx.bib

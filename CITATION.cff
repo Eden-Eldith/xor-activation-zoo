@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this paper, code, or dataset, please cite it as below."
+title: "The XOR Activation Zoo: From Logic Gates to Ranking"
+authors:
+  - family-names: "O'Brien"
+    given-names: "P.C."
+    orcid: "https://orcid.org/0009-0007-3961-1182"
+    affiliation: "Independent Researcher, Gosport, UK"
+date-released: "2026-11-29"
+keywords:
+  - exclusive OR
+  - oscillatory activation
+  - Wiggle neuron
+  - Jacobi elliptic functions
+  - three-phase neurons
+  - checkerboard parity
+  - learning to rank
+references:
+  - type: article
+    title: "WiggleGPT: Revisiting the Monotonicity Assumption in Neural Networks via Oscillating Activation Functions"
+    authors:
+      - family-names: "O'Brien"
+        given-names: "Phillip C."
+    doi: "10.5281/zenodo.17859012"
+    url: "https://doi.org/10.5281/zenodo.17859012"
+  - type: article
+    title: "Complex Oscillating Language Model (COLM): Coherent Language from Sub-500k Parameters"
+    authors:
+      - family-names: "O'Brien"
+        given-names: "Phillip C."
+    doi: "10.5281/zenodo.20118033"
+    url: "https://doi.org/10.5281/zenodo.20118033"

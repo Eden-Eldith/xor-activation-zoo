@@ -1,0 +1,6 @@
+torch>=2.6
+cupy-cuda12x>=13.0
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pymupdf>=1.24
