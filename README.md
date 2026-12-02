@@ -2,8 +2,9 @@
 
 Code, fused CUDA benchmark engine, interactive GUI runners, and original exploratory experiments for **The XOR Activation Zoo: From Logic Gates to Ranking** by **P.C. O'Brien** ([ORCID 0009-0007-3961-1182](https://orcid.org/0009-0007-3961-1182)).
 
-## Dataset
-- **Hugging Face:** [https://huggingface.co/datasets/edeneldith/xor-activation-zoo](https://huggingface.co/datasets/edeneldith/xor-activation-zoo) — full results table (96k rows) and 161.9M per-seed raw outcomes (Parquet)
+## Paper & Dataset
+- **Paper (Zenodo):** [https://doi.org/10.5281/zenodo.24735275](https://doi.org/10.5281/zenodo.24735275)
+- **Dataset (Hugging Face):** [https://huggingface.co/datasets/edeneldith/xor-activation-zoo](https://huggingface.co/datasets/edeneldith/xor-activation-zoo) — full results table (96k rows) and 161.9M per-seed raw outcomes (Parquet)
 
 ## Related Works in This Programme
 - **WiggleGPT:** [https://doi.org/10.5281/zenodo.17859012](https://doi.org/10.5281/zenodo.17859012) · [https://github.com/Eden-Eldith/WiggleGPT](https://github.com/Eden-Eldith/WiggleGPT)
