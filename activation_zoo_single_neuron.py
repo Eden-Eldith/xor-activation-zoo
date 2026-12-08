@@ -294,6 +294,10 @@ _STANDALONE_SPECS = (
     # --- Learning-to-Rank RRF (RFF-Tanh.py) ---
     StandaloneSpec("Learnable RRF-Tanh", "RRF Learning-to-Rank", "rrf", "tanh(α·Σ softmax(w)·s) / tanh(α)", {"curved": True}),
     StandaloneSpec("Learnable RRF-Linear", "RRF Learning-to-Rank", "rrf", "Σ softmax(w)·s (linear RRF fusion control)", {"curved": False}),
+
+    # --- Full BioMLP (WiggleGPT v1.1 / V1-OLD model_bio.py: Dendritic -> SparseEvent -> c_proj) ---
+    StandaloneSpec("Full BioMLP (Scalar)", "Bio-Inspired", "bio_single", "Dendritic oscillating soma (1ch) -> SparseEvent (gate+transform+osc) -> c_proj", {"arch": "biomlp_scalar"}),
+    StandaloneSpec("Full BioMLP (4-Channel)", "Bio-Inspired", "bio_single", "Dendritic oscillating soma (4ch) -> SparseEvent (gate+transform+osc) -> c_proj", {"arch": "biomlp_4ch"}),
 )
 
 STANDALONE_MODELS = {spec.name: spec for spec in _STANDALONE_SPECS}
@@ -861,6 +865,13 @@ class BatchedPairFit:
 
 # ----- corrected standalone engine -----
 
+_OSC_PARAM_SUFFIXES = ("omega", "phi", "baseline", "beta")
+
+
+def _is_osc_param(name: str) -> bool:
+    """Return True for frequency, phase or additive baseline parameters that must never receive weight decay."""
+    return name in _OSC_PARAM_SUFFIXES or any(name.endswith(f"_{suffix}") for suffix in _OSC_PARAM_SUFFIXES)
+
 
 class BatchedStandaloneFamilyFit:
     """Vectorized multi-model × multi-seed fitter for any homogeneous standalone family.
@@ -924,6 +935,15 @@ class BatchedStandaloneFamilyFit:
 
         self.param_keys = tuple(sorted(self.tensors))
         self.param_list = [self.tensors[k] for k in self.param_keys]
+        # Partition oscillating parameters (omega, phi, baseline, beta) into a
+        # dedicated Adam group with weight_decay=0.0 so frequency/phase dynamics
+        # are never pulled toward flat/monotonic behaviour.
+        self.osc_weight_decay = 0.0
+        self.osc_param_keys = tuple(k for k in self.param_keys if _is_osc_param(k))
+        self.param_weight_decays = [
+            self.osc_weight_decay if _is_osc_param(k) else self.weight_decay
+            for k in self.param_keys
+        ]
         self.exp_avg = [torch.zeros_like(p) for p in self.param_list]
         self.exp_avg_sq = [torch.zeros_like(p) for p in self.param_list]
         self.status = torch.zeros(self.n_fits, device=self.device, dtype=torch.int8)
@@ -1179,7 +1199,7 @@ class BatchedStandaloneFamilyFit:
             step_size = (-self.learning_rate / (1.0 - 0.9 ** count)).to(self.dtype)
             corr = (1.0 - 0.999 ** count).sqrt().to(self.dtype)
 
-            for p, m1, m2, g in zip(self.param_list, self.exp_avg, self.exp_avg_sq, grads):
+            for p, m1, m2, g, wd in zip(self.param_list, self.exp_avg, self.exp_avg_sq, grads, self.param_weight_decays):
                 if g is None:
                     continue
                 bcast = (self.n_fits,) + (1,) * (p.ndim - 1)
@@ -1192,7 +1212,7 @@ class BatchedStandaloneFamilyFit:
                 m1.copy_(torch.where(mask, new_m1, m1))
                 m2.copy_(torch.where(mask, new_m2, m2))
                 denom = (m2.sqrt() / corr.view(bcast)).add_(1e-8)
-                p_dec = p * (1.0 - self.learning_rate * self.weight_decay) if self.weight_decay > 0.0 else p
+                p_dec = p * (1.0 - self.learning_rate * wd) if wd > 0.0 else p
                 estimate = p_dec.addcdiv(step_size.view(bcast) * m1, denom)
                 p.copy_(torch.where(mask, estimate, p))
 

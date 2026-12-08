@@ -27,11 +27,28 @@ def load_cell_csv(round_id: int, task: str, profile: str, precision: str) -> lis
     path = SWEEP_DIR / f"round{round_id:02}_{task}_{profile}_{precision}.csv"
     if not path.is_file():
         return None
+    npz_path = SWEEP_DIR / f"round{round_id:02}_{task}_{profile}_{precision}.npz"
+    primary = "mrr" if task == "rrf-ltr" else "accuracy"
+    max_primary = None
+    med_primary = None
+    if npz_path.is_file():
+        with np.load(npz_path, allow_pickle=False) as z:
+            st = z["status"] == 0
+            vals = z[primary]
+            max_primary = np.full(vals.shape[0], np.nan, dtype=np.float64)
+            med_primary = np.full(vals.shape[0], np.nan, dtype=np.float64)
+            for idx in range(vals.shape[0]):
+                ok = st[idx]
+                if np.any(ok):
+                    v = vals[idx][ok]
+                    max_primary[idx] = float(np.max(v))
+                    med_primary[idx] = float(np.median(v))
     rows = []
     with path.open("r", encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
+            eid = int(row["entry_id"])
             parsed: dict[str, Any] = {
-                "entry_id": int(row["entry_id"]),
+                "entry_id": eid,
                 "entry_type": row["entry_type"],
                 "name": row["name"],
                 "parameter_count": int(row["parameter_count"]),
@@ -42,6 +59,9 @@ def load_cell_csv(round_id: int, task: str, profile: str, precision: str) -> lis
             for key, val in row.items():
                 if key.startswith(("mean_", "std_")):
                     parsed[key] = float(val) if val != "" else float("nan")
+            if max_primary is not None and eid < len(max_primary):
+                parsed[f"max_{primary}"] = float(max_primary[eid])
+                parsed[f"median_{primary}"] = float(med_primary[eid])
             rows.append(parsed)
     return rows
 
@@ -94,6 +114,8 @@ def summarize_available() -> dict[str, Any]:
                             "passed": r["passed"],
                             f"mean_{primary}": r[f"mean_{primary}"],
                             f"std_{primary}": r[f"std_{primary}"],
+                            f"median_{primary}": r.get(f"median_{primary}", float("nan")),
+                            f"max_{primary}": r.get(f"max_{primary}", float("nan")),
                             "mean_loss": r["mean_loss"],
                         }
                         for r in top_pairs
@@ -108,6 +130,8 @@ def summarize_available() -> dict[str, Any]:
                             "passed": r["passed"],
                             f"mean_{primary}": r[f"mean_{primary}"],
                             f"std_{primary}": r[f"std_{primary}"],
+                            f"median_{primary}": r.get(f"median_{primary}", float("nan")),
+                            f"max_{primary}": r.get(f"max_{primary}", float("nan")),
                             "mean_loss": r["mean_loss"],
                         }
                         for r in top_standalones
@@ -120,6 +144,8 @@ def summarize_available() -> dict[str, Any]:
                             "passed": by_name[name]["passed"],
                             f"mean_{primary}": by_name[name][f"mean_{primary}"],
                             f"std_{primary}": by_name[name][f"std_{primary}"],
+                            f"median_{primary}": by_name[name].get(f"median_{primary}", float("nan")),
+                            f"max_{primary}": by_name[name].get(f"max_{primary}", float("nan")),
                             "mean_loss": by_name[name]["mean_loss"],
                         }
                         for name in (
@@ -137,9 +163,13 @@ def summarize_available() -> dict[str, Any]:
                             "Bio Dendritic Neuron",
                             "Bio Sparse Event Neuron",
                             "Bio Hybrid Neuron",
+                            "Full BioMLP (Scalar)",
+                            "Full BioMLP (4-Channel)",
                             "Dz3 Shared Mix Natural",
                             "Dz3 Independent Mix Natural",
                             "Dz3 Independent Mix Normalised",
+                            "Dz3 Independent Elliptic (m=0.90)",
+                            "Dz3 Independent Elliptic (m=0.99)",
                             "Dz3 Independent Sines",
                             "ThreePhase Shared (120°)",
                             "ThreePhase Independent (120°)",
@@ -198,26 +228,29 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
         ("Bio Dendritic Neuron", "bio", BIO),
         ("Bio Sparse Event Neuron", "bio", BIO),
         ("Bio Hybrid Neuron", "bio", BIO),
+        ("Full BioMLP (Scalar)", "bio", "#1f5f53"),
+        ("Full BioMLP (4-Channel)", "bio", "#1f5f53"),
         ("Dz3 Shared Mix Natural", "multi", "#8e7cc3"),
         ("Dz3 Independent Mix Natural", "multi", MULTI),
-        ("Dz3 Independent Mix Normalised", "multi", MULTI),
+        ("Dz3 Independent Elliptic (m=0.90)", "multi", MULTI),
+        ("Dz3 Independent Elliptic (m=0.99)", "multi", MULTI),
         ("ThreePhase Shared (120°)", "multi", "#8e7cc3"),
         ("ThreePhase Independent (120°)", "multi", MULTI),
     ]
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.6, 6.4))
+    fig, axes = plt.subplots(2, 2, figsize=(7.8, 7.2))
     panel_meta = [
         (axes[0, 0], keys[0], "(A) Round 1: Four-point XOR (exact %)", "passed_pct", []),
         (axes[0, 1], keys[1], "(B) Round 2: Dense XOR (mean acc %)", "acc_pct", [(83.3333, "5/6 ceiling", "#b03a2e")]),
-        (axes[1, 0], keys[2], "(C) Round 3: 4×4 Checkerboard (mean acc %)", "acc_pct", []),
-        (axes[1, 1], keys[3], "(D) Round 4: Learning to Rank (mean MRR)", "mrr", [(0.7420, "Eq. RRF", "#b03a2e"), (0.9104, "BM25", "#1f6f50")]),
+        (axes[1, 0], keys[2], "(C) Round 3: 4×4 Checkerboard (mean acc %)", "acc_pct", [(77.6190, "163/210", "#b03a2e")]),
+        (axes[1, 1], keys[3], "(D) Round 4: Ranking (best-seed bar, mean dot)", "mrr_max", [(0.7420, "Eq. RRF", "#b03a2e"), (0.9104, "BM25", "#1f6f50")]),
     ]
 
     for ax, key, title, metric_kind, ref_lines in panel_meta:
         cell = summary["cells"][key]
         bm = cell["benchmarks"]
         best_p = cell["top_pairs"][0]
-        names, vals, colors = [], [], []
+        names, vals, aux_vals, colors = [], [], [], []
         for name, kind, col in featured:
             if kind == "best_pair":
                 row = best_p
@@ -234,32 +267,43 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
                 short = short.replace("Bio Dendritic Neuron", "Bio Dendritic")
                 short = short.replace("Bio Sparse Event Neuron", "Bio Sparse Event")
                 short = short.replace("Bio Hybrid Neuron", "Bio Hybrid")
+                short = short.replace("Full BioMLP (Scalar)", "Full BioMLP (1ch)")
+                short = short.replace("Full BioMLP (4-Channel)", "Full BioMLP (4ch)")
                 short = short.replace("Dz3 Shared Mix Natural", "Dz3 Shared Mix")
                 short = short.replace("Dz3 Independent Mix Natural", "Dz3 Indep. Nat.")
-                short = short.replace("Dz3 Independent Mix Normalised", "Dz3 Indep. Norm.")
+                short = short.replace("Dz3 Independent Elliptic (m=0.90)", "Dz3 Indep. m=.90")
+                short = short.replace("Dz3 Independent Elliptic (m=0.99)", "Dz3 Indep. m=.99")
                 short = short.replace("ThreePhase Shared (120°)", "3-Phase Shared")
                 short = short.replace("ThreePhase Independent (120°)", "3-Phase Indep.")
             names.append(f"{short} ({row['params']}p)")
             if metric_kind == "passed_pct":
                 vals.append(100.0 * row["passed"] / max(1, row["attempted"]))
+                aux_vals.append(float("nan"))
             elif metric_kind == "acc_pct":
                 vals.append(100.0 * row["mean_accuracy"] if np.isfinite(row["mean_accuracy"]) else 0.0)
+                aux_vals.append(100.0 * row["max_accuracy"] if np.isfinite(row.get("max_accuracy", float("nan"))) else float("nan"))
             else:
-                vals.append(row["mean_mrr"] if np.isfinite(row["mean_mrr"]) else 0.0)
+                # Round 4: lead with best single-seed MRR (bar) and overlay mean MRR (marker)
+                mx = row.get("max_mrr", float("nan"))
+                mn = row.get("mean_mrr", float("nan"))
+                vals.append(mx if np.isfinite(mx) else (mn if np.isfinite(mn) else 0.0))
+                aux_vals.append(mn if np.isfinite(mn) else float("nan"))
             colors.append(col)
 
         y = np.arange(len(names))
         ax.barh(y, vals, color=colors, edgecolor=INK, linewidth=0.42, height=0.72)
+        if metric_kind == "mrr_max":
+            ax.scatter(aux_vals, y, s=16, color="white", edgecolor=INK, linewidth=0.8, zorder=5, label="Mean MRR")
         ax.set_yticks(y)
-        ax.set_yticklabels(names, fontsize=7.0)
+        ax.set_yticklabels(names, fontsize=6.6)
         ax.invert_yaxis()
-        ax.set_title(title, loc="left", fontsize=8.8, fontweight="semibold", pad=12)
+        ax.set_title(title, loc="left", fontsize=8.6, fontweight="semibold", pad=12)
         ax.grid(axis="x", linestyle=":", alpha=0.45, color=INK)
         ax.set_axisbelow(True)
         if metric_kind in ("passed_pct", "acc_pct"):
             ax.set_xlim(0, 105)
         else:
-            ax.set_xlim(0, 1.02)
+            ax.set_xlim(0.70, 0.96)
         for ref_val, ref_lbl, ref_col in ref_lines:
             ax.axvline(ref_val, color=ref_col, linestyle="--", linewidth=1.0, zorder=4)
             ax.text(
