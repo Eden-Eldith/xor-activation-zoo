@@ -218,31 +218,33 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
     })
 
     featured = [
-        ("Best pair in round", "best_pair", "#1b6ca8"),
-        ("Identity × Identity", "pair", RIDGE),
-        ("Square × Constant 1", "pair", RIDGE),
-        ("Sin × Tanh", "pair", ACCENT),
-        ("Jacobi sn (m=0.99) × Tanh", "pair", ACCENT),
-        ("Simple Standard Neuron", "bio", "#7c8b96"),
-        ("Bio Oscillating Neuron", "bio", BIO),
-        ("Bio Dendritic Neuron", "bio", BIO),
-        ("Bio Sparse Event Neuron", "bio", BIO),
-        ("Bio Hybrid Neuron", "bio", BIO),
-        ("Full BioMLP (Scalar)", "bio", "#1f5f53"),
         ("Full BioMLP (4-Channel)", "bio", "#1f5f53"),
-        ("Dz3 Shared Mix Natural", "multi", "#8e7cc3"),
-        ("Dz3 Independent Mix Natural", "multi", MULTI),
+        ("Full BioMLP (Scalar)", "bio", "#1f5f53"),
+        ("Bio Dendritic Neuron", "bio", BIO),
+        ("Bio Hybrid Neuron", "bio", BIO),
+        ("Bio Sparse Event Neuron", "bio", BIO),
+        ("Bio Oscillating Neuron", "bio", BIO),
         ("Dz3 Independent Elliptic (m=0.90)", "multi", MULTI),
         ("Dz3 Independent Elliptic (m=0.99)", "multi", MULTI),
-        ("ThreePhase Shared (120°)", "multi", "#8e7cc3"),
+        ("Dz3 Independent Mix Natural", "multi", MULTI),
+        ("Dz3 Independent Mix Normalised", "multi", MULTI),
+        ("Dz3 Independent Sines", "multi", MULTI),
         ("ThreePhase Independent (120°)", "multi", MULTI),
+        ("ThreePhase Independent (No Offsets)", "multi", MULTI),
+        ("Dz3 Shared Mix Natural", "multi", "#8e7cc3"),
+        ("ThreePhase Shared (120°)", "multi", "#8e7cc3"),
+        ("Best pair in round", "best_pair", "#1b6ca8"),
+        ("Jacobi sn (m=0.99) × Tanh", "pair", ACCENT),
+        ("Sin × Tanh", "pair", ACCENT),
+        ("Simple Standard Neuron", "ctrl", "#7c8b96"),
     ]
+    divider_after = 14  # horizontal separator between Phil's novel architectures and search/affine controls
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.8, 7.2))
+    fig, axes = plt.subplots(2, 2, figsize=(8.0, 7.6))
     panel_meta = [
-        (axes[0, 0], keys[0], "(A) Round 1: Four-point XOR (exact %)", "passed_pct", []),
-        (axes[0, 1], keys[1], "(B) Round 2: Dense XOR (mean acc %)", "acc_pct", [(83.3333, "5/6 ceiling", "#b03a2e")]),
-        (axes[1, 0], keys[2], "(C) Round 3: 4×4 Checkerboard (mean acc %)", "acc_pct", [(77.6190, "163/210", "#b03a2e")]),
+        (axes[0, 0], keys[0], "(A) Round 1: Four-point XOR (exact % of 3,000)", "passed_pct", []),
+        (axes[0, 1], keys[1], "(B) Round 2: Dense XOR (best-seed bar, mean dot)", "acc_max", [(83.3333, "5/6 single-proj.", "#b03a2e")]),
+        (axes[1, 0], keys[2], "(C) Round 3: 4×4 Checkerboard (best-seed bar, mean dot)", "acc_max", [(77.6190, "163/210 single-proj.", "#b03a2e")]),
         (axes[1, 1], keys[3], "(D) Round 4: Ranking (best-seed bar, mean dot)", "mrr_max", [(0.7420, "Eq. RRF", "#b03a2e"), (0.9104, "BM25", "#1f6f50")]),
     ]
 
@@ -254,8 +256,8 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
         for name, kind, col in featured:
             if kind == "best_pair":
                 row = best_p
-                short = f"Top pair: {row['name']}"
-                if len(short) > 26:
+                short = f"Search pair: {row['name']}"
+                if len(short) > 28:
                     short = short.replace("Jacobi sn (m=0.99)", "sn(.99)").replace("Jacobi sn (m=0.90)", "sn(.90)").replace("Jacobi sn norm (m=0.90)", "sn* (.90)").replace("Wiggle (sin·tanh)", "Wiggle")
             else:
                 if name not in bm:
@@ -270,18 +272,23 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
                 short = short.replace("Full BioMLP (Scalar)", "Full BioMLP (1ch)")
                 short = short.replace("Full BioMLP (4-Channel)", "Full BioMLP (4ch)")
                 short = short.replace("Dz3 Shared Mix Natural", "Dz3 Shared Mix")
-                short = short.replace("Dz3 Independent Mix Natural", "Dz3 Indep. Nat.")
+                short = short.replace("Dz3 Independent Mix Natural", "Dz3 Indep. Mix Nat.")
+                short = short.replace("Dz3 Independent Mix Normalised", "Dz3 Indep. Mix Norm.")
+                short = short.replace("Dz3 Independent Sines", "Dz3 Indep. Sines")
                 short = short.replace("Dz3 Independent Elliptic (m=0.90)", "Dz3 Indep. m=.90")
                 short = short.replace("Dz3 Independent Elliptic (m=0.99)", "Dz3 Indep. m=.99")
                 short = short.replace("ThreePhase Shared (120°)", "3-Phase Shared")
-                short = short.replace("ThreePhase Independent (120°)", "3-Phase Indep.")
+                short = short.replace("ThreePhase Independent (120°)", "3-Phase Indep. (120°)")
+                short = short.replace("ThreePhase Independent (No Offsets)", "3-Phase Indep. (0°)")
             names.append(f"{short} ({row['params']}p)")
             if metric_kind == "passed_pct":
                 vals.append(100.0 * row["passed"] / max(1, row["attempted"]))
                 aux_vals.append(float("nan"))
-            elif metric_kind == "acc_pct":
-                vals.append(100.0 * row["mean_accuracy"] if np.isfinite(row["mean_accuracy"]) else 0.0)
-                aux_vals.append(100.0 * row["max_accuracy"] if np.isfinite(row.get("max_accuracy", float("nan"))) else float("nan"))
+            elif metric_kind == "acc_max":
+                mx = row.get("max_accuracy", float("nan"))
+                mn = row.get("mean_accuracy", float("nan"))
+                vals.append(100.0 * mx if np.isfinite(mx) else (100.0 * mn if np.isfinite(mn) else 0.0))
+                aux_vals.append(100.0 * mn if np.isfinite(mn) else float("nan"))
             else:
                 # Round 4: lead with best single-seed MRR (bar) and overlay mean MRR (marker)
                 mx = row.get("max_mrr", float("nan"))
@@ -292,15 +299,16 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
 
         y = np.arange(len(names))
         ax.barh(y, vals, color=colors, edgecolor=INK, linewidth=0.42, height=0.72)
-        if metric_kind == "mrr_max":
-            ax.scatter(aux_vals, y, s=16, color="white", edgecolor=INK, linewidth=0.8, zorder=5, label="Mean MRR")
+        if metric_kind in ("acc_max", "mrr_max"):
+            ax.scatter(aux_vals, y, s=15, color="white", edgecolor=INK, linewidth=0.8, zorder=5, label="Across-seed mean")
+        ax.axhline(divider_after + 0.5, color=INK, linestyle=":", linewidth=0.75, alpha=0.65)
         ax.set_yticks(y)
-        ax.set_yticklabels(names, fontsize=6.6)
+        ax.set_yticklabels(names, fontsize=6.4)
         ax.invert_yaxis()
-        ax.set_title(title, loc="left", fontsize=8.6, fontweight="semibold", pad=12)
+        ax.set_title(title, loc="left", fontsize=8.4, fontweight="semibold", pad=12)
         ax.grid(axis="x", linestyle=":", alpha=0.45, color=INK)
         ax.set_axisbelow(True)
-        if metric_kind in ("passed_pct", "acc_pct"):
+        if metric_kind in ("passed_pct", "acc_max"):
             ax.set_xlim(0, 105)
         else:
             ax.set_xlim(0.70, 0.96)
@@ -308,10 +316,10 @@ def render_four_round_figure(summary: dict[str, Any], precision: str = "float32"
             ax.axvline(ref_val, color=ref_col, linestyle="--", linewidth=1.0, zorder=4)
             ax.text(
                 ref_val,
-                -0.75,
+                -0.8,
                 ref_lbl,
                 color=ref_col,
-                fontsize=6.8,
+                fontsize=6.6,
                 fontweight="semibold",
                 ha="center",
                 va="bottom",

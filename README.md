@@ -28,7 +28,7 @@ All models here are strictly **single-layer scalar-output units (zero hidden MLP
 | `make_figure.py` | Regenerates the four-panel geometry figure (`figures/projection-comparison.pdf`), including the optimal single-projection rule on the 4×4 checkerboard. | `python -B make_figure.py` |
 | `verify_single_projection_ceilings.py` | Reproduces the single-projection ceilings (5/6 dense XOR; 163/210 checkerboard), the exact angle sweep, the optimal rules' scores on the controlled draws, the best single-sinusoid rule (CuPy), and seed-matched re-fits of the top pairs with their population accuracy (GPU when available). Writes `data/single_projection_ceilings.json`; the re-fit comparison needs the per-seed archives in `data/controlled-sweep/`. | `python -B verify_single_projection_ceilings.py --seeds 12` |
 | `verify_envelope_ablation.py` | Round 3 envelope test: re-fits Laplace × Sin, Sech × Sin and Cauchy × Wiggle (12 seeds) in one batched GPU fit, replaces the learned Part 1 by the constant 1, and flattens the envelope at updates 0/200/400/800/1,600 and keeps training, to measure how the learned envelope shapes the final decisions and the training trajectory. Writes one record per pair, envelope setting and seed (216 runs) to `data/envelope_ablation.json`. | `python -B verify_envelope_ablation.py` |
-| `verify_multiwave_ranking_init.py` | Round 4 complementary QR-orthogonal multi-wave initialisation comparison across all 8 independent multi-wave banks (3,000 seeds FP32 + 300 seeds FP64) against native XOR init, holding budget, LR and minibatch schedule identical. Writes `data/multiwave_ranking_init.json`. | `python -B verify_multiwave_ranking_init.py` |
+| `verify_multiwave_ranking_init.py` | Round 4 complementary QR-orthogonal multi-wave initialisation comparison across all 8 independent multi-wave banks (3,000 seeds FP32 + 300 seeds FP64, ~4.9 s per 3,000-seed FP32 model / 80.6 s total) against native XOR init, holding budget, LR and minibatch schedule identical. Writes `data/multiwave_ranking_init.json`. | `python -B verify_multiwave_ranking_init.py` |
 | `make_link_checklist.py` | Extracts clickable external URLs from `main.pdf` into `verify-links.html`. | `python -B make_link_checklist.py paper/main.pdf` |
 | `prepare_data.py` / `prepare_zoo.py` | Prepares historical archive CSVs and frozen fixtures from the author's original record archives, which are not included here (see [Data files](#data-files)). | `python -B prepare_data.py` |
 
@@ -73,7 +73,7 @@ Create a `figures` folder next to the scripts (`mkdir figures`) before running `
 
 The Hugging Face dataset holds the results, not the script inputs:
 
-- **`xor_activation_zoo_results.csv` / `.jsonl`:** one table for the whole study. Filter on its `table` column: `controlled_sweep`, `historical_experiments` (the Dzhanibekov and three-phase runs), `single_projection_ceilings`, `envelope_ablation` or `hardware_probe_and_packing`.
+- **`xor_activation_zoo_results.csv` / `.jsonl`:** one table for the whole study (96,089 rows). Filter on its `table` column: `controlled_sweep`, `historical_experiments` (the Dzhanibekov and three-phase runs), `single_projection_ceilings`, `envelope_ablation`, `hardware_probe_and_packing`, or `multiwave_ranking_init`.
 - **`controlled_sweep_per_seed.parquet`:** every per-seed outcome of the controlled sweep.
 
 You can read the published results directly from these files without running any script. The analysis scripts use the per-cell layout in `data/controlled-sweep/`, so they need a locally generated sweep.
